@@ -9,7 +9,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
 
-extern "C" NSString *NAGetDebugStatus(void);
+NSString *NAGetDebugStatus(void);
 
 /* ============================ أدوات ============================ */
 
