@@ -12,6 +12,7 @@
 #import <math.h>
 #import <QuartzCore/QuartzCore.h>
 #import <mach/mach.h>
+#import <mach/mach_vm.h>
 
 #import "NAssistConfig.h"
 #import "NAOverlay.h"
@@ -524,16 +525,23 @@ static void NAArm(VisualCueLike *vc, GameManagerLike *gm,
     if (!s.valid) return;
 
     /* قفل الجيب: إعادة توجيه الضربة نحو الجيب المختار (اختياري) */
-    if (cfg.lockedPocket >= 0 && cfg.lockedPocket < t->pocket_count &&
-        s.target >= 0 && s.target < n) {
+    /* ملاحظة: s.target هو رقم الكرة وليس فهرسها — نبحث عن الفهرس */
+    int tidx = -1;
+    if (cfg.lockedPocket >= 0 && cfg.lockedPocket < t->pocket_count) {
+        int kk;
+        for (kk = 0; kk < n; kk++) {
+            if (balls[kk].number == s.target) { tidx = kk; break; }
+        }
+    }
+    if (tidx >= 0) {
         na_vec pk = t->pockets[cfg.lockedPocket];
-        na_vec gh = na_ghost_point(balls[s.target].pos, pk, balls[s.target].radius);
+        na_vec gh = na_ghost_point(balls[tidx].pos, pk, balls[tidx].radius);
         if (isfinite(gh.x) && isfinite(gh.y)) {
             double R = cue->radius > 0.0 ? cue->radius : 1.0;
             double dc = na_dist(cue->pos, gh);
-            double dobject = na_dist(balls[s.target].pos, pk);
-            if (!na_segment_blocked(cue->pos, gh, balls, n, -1, s.target, R * 0.02) &&
-                !na_segment_blocked(balls[s.target].pos, pk, balls, n, s.target, -1, R * 0.03) &&
+            double dobject = na_dist(balls[tidx].pos, pk);
+            if (!na_segment_blocked(cue->pos, gh, balls, n, -1, tidx, R * 0.02) &&
+                !na_segment_blocked(balls[tidx].pos, pk, balls, n, tidx, -1, R * 0.03) &&
                 dc > R * 0.6) {
                 na_vec dir = na_norm(na_sub(gh, cue->pos));
                 s.ghost = gh;
