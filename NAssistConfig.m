@@ -1,5 +1,5 @@
 /*
- * NAssistConfig.m â€” Nasser X Sari
+ * NAssistConfig.m — Nasser X Sari
  */
 
 #import "NAssistConfig.h"
@@ -25,7 +25,7 @@ static NSString *const kNAStoreKey = @"com.nasserxsari.assist.settings.v1";
 {
     self = [super init];
     if (self) {
-        /* Ø§Ù„Ù‚ÙŠÙ… Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠØ© */
+        /* القيم الافتراضية */
         _enabled      = NO;
         _mode         = NAModeWild;
         _autoPlay     = NO;
@@ -103,7 +103,7 @@ static NSString *const kNAStoreKey = @"com.nasserxsari.assist.settings.v1";
 
 @end
 
-/* ============================ Ø§Ù„Ø£Ù„ÙˆØ§Ù† ============================ */
+/* ============================ الألوان ============================ */
 
 static UIColor *NAColorRGB(CGFloat r, CGFloat g, CGFloat b, CGFloat a)
 {
@@ -114,4 +114,3 @@ UIColor *NAGold(void)       { return NAColorRGB(0.85, 0.68, 0.26, 1.0); }
 UIColor *NAGoldBright(void) { return NAColorRGB(1.00, 0.84, 0.40, 1.0); }
 UIColor *NAInk(void)        { return NAColorRGB(0.045, 0.045, 0.055, 0.94); }
 UIColor *NAGoldWithAlpha(CGFloat a) { return NAColorRGB(0.85, 0.68, 0.26, a); }
-
