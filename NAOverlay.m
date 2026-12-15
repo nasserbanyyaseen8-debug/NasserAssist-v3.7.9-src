@@ -157,15 +157,9 @@
     l.lineDashPattern = nil;
     l.opacity = 1.0f;
 
-    if (glow) {
-        l.shadowColor = color.CGColor;
-        l.shadowRadius = 6.0;
-        l.shadowOpacity = 0.95f;
-        l.shadowOffset = CGSizeZero;
-        l.masksToBounds = NO;
-    } else {
-        l.shadowOpacity = 0.0f;
-    }
+    /* لا ظلال: تُعاد كتابتها كل تحديث وتسبب دروب فريم */
+    l.shadowOpacity = 0.0f;
+    (void)glow;
 }
 
 @end
