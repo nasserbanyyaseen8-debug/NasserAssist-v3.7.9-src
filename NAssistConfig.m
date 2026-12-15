@@ -1,5 +1,5 @@
 /*
- * NAssistConfig.m — Nasser X Sari
+ * NAssistConfig.m â€” Nasser X Sari
  */
 
 #import "NAssistConfig.h"
@@ -25,7 +25,7 @@ static NSString *const kNAStoreKey = @"com.nasserxsari.assist.settings.v1";
 {
     self = [super init];
     if (self) {
-        /* القيم الافتراضية */
+        /* Ø§Ù„Ù‚ÙŠÙ… Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠØ© */
         _enabled      = NO;
         _mode         = NAModeWild;
         _autoPlay     = NO;
@@ -34,6 +34,7 @@ static NSString *const kNAStoreKey = @"com.nasserxsari.assist.settings.v1";
         _pocketLights = YES;
         _edgeShot     = YES;
         _bankShots    = YES;
+        _lockedPocket = -1;
         _powerScale   = 0.92;
         _predictPower = 1.00;
         _ghostAlpha   = 0.45;
@@ -61,6 +62,7 @@ static NSString *const kNAStoreKey = @"com.nasserxsari.assist.settings.v1";
     if (d[@"pocketLights"]) _pocketLights = [d[@"pocketLights"] boolValue];
     if (d[@"edgeShot"])     _edgeShot     = [d[@"edgeShot"] boolValue];
     if (d[@"bankShots"])    _bankShots    = [d[@"bankShots"] boolValue];
+    if (d[@"lockedPocket"]) _lockedPocket = [d[@"lockedPocket"] integerValue];
     if (d[@"powerScale"])   _powerScale   = [d[@"powerScale"] doubleValue];
     if (d[@"predictPower"]) _predictPower = [d[@"predictPower"] doubleValue];
     if (d[@"ghostAlpha"])   _ghostAlpha   = [d[@"ghostAlpha"] doubleValue];
@@ -70,6 +72,7 @@ static NSString *const kNAStoreKey = @"com.nasserxsari.assist.settings.v1";
     if (d[@"nudgeScale"])   _nudgeScale   = [d[@"nudgeScale"] doubleValue];
 
     if (_mode < 0 || _mode > 2) _mode = NAModeWild;
+    if (_lockedPocket < -1 || _lockedPocket > 5) _lockedPocket = -1;
     if (_powerScale < 0.3) _powerScale = 0.3;
     if (_powerScale > 1.0) _powerScale = 1.0;
 }
@@ -85,6 +88,7 @@ static NSString *const kNAStoreKey = @"com.nasserxsari.assist.settings.v1";
         @"pocketLights" : @(self.pocketLights),
         @"edgeShot"     : @(self.edgeShot),
         @"bankShots"    : @(self.bankShots),
+        @"lockedPocket" : @(self.lockedPocket),
         @"powerScale"   : @(self.powerScale),
         @"predictPower" : @(self.predictPower),
         @"ghostAlpha"   : @(self.ghostAlpha),
@@ -99,7 +103,7 @@ static NSString *const kNAStoreKey = @"com.nasserxsari.assist.settings.v1";
 
 @end
 
-/* ============================ الألوان ============================ */
+/* ============================ Ø§Ù„Ø£Ù„ÙˆØ§Ù† ============================ */
 
 static UIColor *NAColorRGB(CGFloat r, CGFloat g, CGFloat b, CGFloat a)
 {
@@ -110,3 +114,4 @@ UIColor *NAGold(void)       { return NAColorRGB(0.85, 0.68, 0.26, 1.0); }
 UIColor *NAGoldBright(void) { return NAColorRGB(1.00, 0.84, 0.40, 1.0); }
 UIColor *NAInk(void)        { return NAColorRGB(0.045, 0.045, 0.055, 0.94); }
 UIColor *NAGoldWithAlpha(CGFloat a) { return NAColorRGB(0.85, 0.68, 0.26, a); }
+
