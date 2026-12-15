@@ -11,8 +11,7 @@
 #import <objc/runtime.h>
 #import <math.h>
 #import <QuartzCore/QuartzCore.h>
-#import <sys/mman.h>
-#import <unistd.h>
+#import <mach/mach.h>
 
 #import "NAssistConfig.h"
 #import "NAOverlay.h"
@@ -134,57 +133,46 @@ static int      gTargetPocket = -1;
  *  4) قراءة الذاكرة
  * ===================================================================== */
 
-static inline BOOL NAMemReadable(const void *addr, size_t len)
+/* قراءة ذاكرة آمنة عبر vm_read_overwrite (أسلوب KAlert):
+ * ترجع فشلاً بدل EXC_BAD_ACCESS عند أي عنوان غير صالح. */
+static inline BOOL NAMemCopy(void *dst, const void *src, size_t len)
 {
-    if (!addr) return NO;
-    /* iOS SDK لا يصدّر mach_vm_region ولا vm_region — نستخدم mincore من libc */
-    static uintptr_t cachedPage = 0;
-    if (!cachedPage) {
-        long ps = sysconf(_SC_PAGESIZE);
-        cachedPage = (ps > 0) ? (uintptr_t)ps : 4096;
-        if ((cachedPage & (cachedPage - 1)) != 0) cachedPage = 4096;   /* قوة من اثنين */
-    }
-    uintptr_t page = cachedPage;
-    uintptr_t start = (uintptr_t)addr & ~(page - 1);
-    uintptr_t end = (uintptr_t)addr + len;
-    uintptr_t p;
-    for (p = start; p < end; p += page) {
-        char vec = 0;
-        if (mincore((void *)p, page, &vec) != 0) return NO;
-    }
-    return YES;
+    mach_msg_type_number_t outLen = 0;
+    kern_return_t kr;
+    if (!dst || !src || len == 0) return NO;
+    kr = vm_read_overwrite(mach_task_self(), (vm_address_t)src, (vm_size_t)len,
+                            (vm_address_t)dst, &outLen);
+    return (kr == KERN_SUCCESS && outLen == (mach_msg_type_number_t)len) ? YES : NO;
 }
 
 static inline id NAObjAt(id obj, size_t off)
 {
+    void *base, *v = NULL;
     if (!obj) return nil;
-    void *base = (__bridge void *)obj;
-    if (!NAMemReadable((char *)base + off, sizeof(void *))) return nil;
-    void *v = *(void **)((char *)base + off);
+    base = (__bridge void *)obj;
+    if (!NAMemCopy(&v, (char *)base + off, sizeof(void *))) return nil;
     if (!v) return nil;
     return (__bridge id)v;
 }
 
-/* القراءات العددية داخل كائن مُتحقق من حجمه (NAObjBigEnough) آمنة:
- * نكتفي بفحص mincore عند اتباع المؤشرات (NAObjAt) فقط. */
 static inline double NADblAt(void *base, size_t off)
 {
     double v = 0.0;
-    memcpy(&v, (char *)base + off, sizeof(double));
+    if (!NAMemCopy(&v, (char *)base + off, sizeof(double))) return 0.0;
     return v;
 }
 
 static inline int32_t NAS32At(void *base, size_t off)
 {
     int32_t v = 0;
-    memcpy(&v, (char *)base + off, sizeof(int32_t));
+    if (!NAMemCopy(&v, (char *)base + off, sizeof(int32_t))) return 0;
     return v;
 }
 
 static inline uint32_t NAU32At(void *base, size_t off)
 {
     uint32_t v = 0;
-    memcpy(&v, (char *)base + off, sizeof(uint32_t));
+    if (!NAMemCopy(&v, (char *)base + off, sizeof(uint32_t))) return 0;
     return v;
 }
 
@@ -196,6 +184,8 @@ typedef struct {
     double a, b, c, d;     /* معكوس المصفوفة */
     double ox, oy;         /* نقطة الأصل */
     double scale;          /* نقاط الشاشة لكل وحدة طاولة */
+    double sx, sy;         /* معايرة إحداثيات الجهاز إلى نافذة الرسم */
+    double ox2, oy2;
     int    valid;
 } NAProj;
 
@@ -221,6 +211,8 @@ static NAProj NAMakeProj(VisualCueLike *vc)
 {
     NAProj p;
     memset(&p, 0, sizeof(p));
+    p.sx = 1.0;
+    p.sy = 1.0;
     if (!vc) return p;
 
     @try {
@@ -256,8 +248,11 @@ static CGPoint NAProject(const NAProj *p, na_vec w)
     double dy = w.y - p->oy;
     double x = p->a * dx + p->b * dy;
     double y = p->c * dx + p->d * dy;
+    double sx, sy;
     if (!isfinite(x) || !isfinite(y)) return CGPointMake(-9999.0, -9999.0);
-    return CGPointMake(x, y);
+    sx = (p->sx != 0.0) ? p->sx : 1.0;
+    sy = (p->sy != 0.0) ? p->sy : 1.0;
+    return CGPointMake(x * sx + p->ox2, y * sy + p->oy2);
 }
 
 /* =====================================================================
@@ -934,7 +929,35 @@ static void NATickThrottled(double dt)
         gProj = NAMakeProj(vc);
         gProjAt = now;
     }
-    gDbgProjScale = gProj.scale;
+    /* معايرة الجهاز إلى نافذة الرسم: محاذاة صندوق الطاولة مع الشاشة */
+    gProj.sx = 1.0; gProj.sy = 1.0; gProj.ox2 = 0.0; gProj.oy2 = 0.0;
+    if (gProj.valid) {
+        UIWindow *owin = [NAOverlay shared].window;
+        double winW = owin ? owin.bounds.size.width : 0.0;
+        double winH = owin ? owin.bounds.size.height : 0.0;
+        if (winW <= 0.0) { winW = [UIScreen mainScreen].bounds.size.width; winH = [UIScreen mainScreen].bounds.size.height; }
+        if (winW > 0.0 && winH > 0.0) {
+            CGPoint ca = NAProject(&gProj, t.min);
+            CGPoint cb = NAProject(&gProj, na_v(t.max.x, t.min.y));
+            CGPoint cc2 = NAProject(&gProj, na_v(t.min.x, t.max.y));
+            CGPoint cd2 = NAProject(&gProj, t.max);
+            double mnx = fmin(fmin(ca.x, cb.x), fmin(cc2.x, cd2.x));
+            double mxx = fmax(fmax(ca.x, cb.x), fmax(cc2.x, cd2.x));
+            double mny = fmin(fmin(ca.y, cb.y), fmin(cc2.y, cd2.y));
+            double mxy = fmax(fmax(ca.y, cb.y), fmax(cc2.y, cd2.y));
+            double bw = mxx - mnx, bh = mxy - mny;
+            if (bw > 1.0 && bh > 1.0 && isfinite(bw) && isfinite(bh)) {
+                double sx = winW / bw, sy = winH / bh;
+                if (sx >= 0.15 && sx <= 6.0 && sy >= 0.15 && sy <= 6.0) {
+                    gProj.sx = sx;
+                    gProj.sy = sy;
+                    gProj.ox2 = (winW - bw * sx) * 0.5 - mnx * sx;
+                    gProj.oy2 = (winH - bh * sy) * 0.5 - mny * sy;
+                }
+            }
+        }
+    }
+    gDbgProjScale = gProj.scale * ((gProj.sx != 0.0) ? gProj.sx : 1.0);
     if (gProj.valid) {
         CGPoint scp = NAProject(&gProj, cue.pos);
         gDbgCueX = scp.x;
@@ -1074,7 +1097,7 @@ static void NATickThrottled(double dt)
 {
     gVC = (VisualCueLike *)self;
     %orig;
-    NATickThrottled(dt);
+    /* لا عمل هنا (أسلوب KAlert): التحديث عبر CADisplayLink حتى لا نعيد الدخول داخل تحديث اللعبة */
 }
 
 %end
@@ -1123,6 +1146,23 @@ static void NATickThrottled(double dt)
  *  13) الإقلاع
  * ===================================================================== */
 
+/* مشغّل التحديث عبر CADisplayLink (نفس أسلوب KAlert) */
+@interface NATickDriver : NSObject
+- (void)onDisplayLink:(CADisplayLink *)link;
+@end
+
+@implementation NATickDriver
+- (void)onDisplayLink:(CADisplayLink *)link
+{
+    double dt = link.duration;
+    if (dt <= 0.0) dt = 1.0 / 60.0;
+    NATickThrottled(dt);
+}
+@end
+
+static NATickDriver *gTickDriver = nil;
+static CADisplayLink *gDisplayLink = nil;
+
 static void NAInstallUI(void)
 {
     @autoreleasepool {
@@ -1140,6 +1180,13 @@ static void NAInstallUI(void)
 
         [[NAOverlay shared] attachToWindow:win];
         [[NAMenuController shared] install];
+
+        if (!gDisplayLink) {
+            gTickDriver = [[NATickDriver alloc] init];
+            gDisplayLink = [CADisplayLink displayLinkWithTarget:gTickDriver
+                                                       selector:@selector(onDisplayLink:)];
+            [gDisplayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+        }
     }
 }
 
