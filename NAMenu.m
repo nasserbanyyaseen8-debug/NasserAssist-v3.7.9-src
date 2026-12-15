@@ -9,6 +9,8 @@
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
 
+extern "C" NSString *NAGetDebugStatus(void);
+
 /* ============================ أدوات ============================ */
 
 static char kNAAssocKey;
@@ -42,6 +44,7 @@ static UIView *NASeparator(void)
 @property (nonatomic, strong) NSMutableDictionary *sliderLabels;
 @property (nonatomic, strong) NSMutableArray *modeButtons;
 @property (nonatomic, strong) UILabel *modeHint;
+@property (nonatomic, strong) UILabel *statusLabel;
 - (void)buildUI;
 - (void)refreshAll;
 @end
@@ -321,6 +324,14 @@ static UIView *NASeparator(void)
 
     [self.stack addArrangedSubview:[self sectionHeader:@"نمط اللعب"]];
     [self.stack addArrangedSubview:[self modeRow]];
+
+    /* سطر التشخيص: يُحدَّث عند فتح القائمة */
+    self.statusLabel = NALabel(@"debug: —", 10.5, NAGoldWithAlpha(0.85), UIFontWeightSemibold);
+    self.statusLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    self.statusLabel.numberOfLines = 2;
+    [self.statusLabel.heightAnchor constraintEqualToConstant:28.0].active = YES;
+    [self.stack addArrangedSubview:self.statusLabel];
+
     [self.stack addArrangedSubview:[self sectionHeader:@"التشغيل التلقائي"]];
     [self.stack addArrangedSubview:[self switchRow:@"أوتو بلاي" key:@"autoPlay"]];
     [self.stack addArrangedSubview:[self sliderRow:@"قوة الضربة" key:@"powerScale" min:0.30 max:1.00]];
@@ -391,6 +402,10 @@ static UIView *NASeparator(void)
 
 - (void)refreshAll
 {
+    if (self.statusLabel) {
+        NSString *s = NAGetDebugStatus();
+        if (s) self.statusLabel.text = s;
+    }
     NAConfig *cfg = [NAConfig shared];
     for (NSString *key in self.switches) {
         UISwitch *sw = [self.switches objectForKey:key];
