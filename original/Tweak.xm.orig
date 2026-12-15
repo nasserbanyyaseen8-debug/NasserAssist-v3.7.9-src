@@ -1,0 +1,190 @@
+// Tweak.xm — 8 Ball Pool 瞄准辅助 (Theos / Logos 骨架)
+// 依赖: aim_core.c (纯 C 几何),越狱环境 ElleKit / CydiaSubstrate
+// 编译: make package  (见同目录 Makefile / AimAssist.plist)
+
+#import <UIKit/UIKit.h>
+#import <objc/runtime.h>
+#import <math.h>
+#include "aim_core.h"
+
+// ---- 运行时布局(来自 gameplay_metadata.txt,offset = raw & 0x0FFFFFFF) ----
+#define GM_TABLE            0x430
+#define GM_VISUAL_CUE       0x500
+#define T_BALLS             0x498
+#define T_POCKETS           0x798
+#define T_BOUNDS            0x5D0
+#define B_PHYS              0x020
+#define B_CLASSIFICATION    0x0A8
+#define B_STATE             0x0AC
+#define B_NUMBER            0x0B0
+#define VC_TABLE            0x3E0
+#define VC_POWER            0x3F0
+
+// MCNumber 是 8 字节的 double 包装,cocos2d-x 里到处用它
+typedef struct { double v; } MCNumber;
+
+@interface PoolBall : NSObject
+- (BOOL)onTable;
+@end
+
+@interface PoolTable : NSObject
+- (NSArray *)balls;
+- (id)getCueBall;
+- (CGPoint)getPositionForPocket:(unsigned long long)index;
+@end
+
+@interface VisualCueLike : NSObject
+- (MCNumber)getAngleFromPoint:(CGPoint)point;
+- (void)setAimAngle:(MCNumber)angle;
+- (void)setPower:(MCNumber)power;
+- (BOOL)inputStart;
+- (BOOL)powerControlActive;
+@end
+
+static BOOL gEnabled = NO;
+static double gPowerRatio = 0.62;
+static double gCutLimit = 82.0;
+
+static inline id ivar_obj(id self, size_t off)
+{
+    return *(id *)((char *)(__bridge void *)self + off);
+}
+
+static inline double rd_d(void *base, size_t off)
+{
+    double v;
+    memcpy(&v, (char *)base + off, sizeof(double));
+    return v;
+}
+
+// 读取台面 -> aim_ball 数组,返回母球独立结构
+static int collect_table(PoolTable *table, aim_ball *balls, int cap, aim_ball *cue, vec2 *pockets, int *np)
+{
+    NSArray *arr = [table balls];
+    id cueObj = [table getCueBall];
+    int n = 0, i, count = (int)[arr count];
+
+    if (!arr || !cueObj) return 0;
+
+    for (i = 0; i < count && n < cap; i++) {
+        PoolBall *b = (PoolBall *)[arr objectAtIndex:i];
+        void *base = (__bridge void *)b;
+        void *phys = (char *)base + B_PHYS;
+        BOOL onTable = YES;
+        @try { onTable = [b onTable]; } @catch (__unused NSException *e) { }
+
+        balls[n].number = *(unsigned int *)((char *)base + B_NUMBER);
+        balls[n].classification = *(int *)((char *)base + B_CLASSIFICATION);
+        balls[n].on_table = onTable ? 1 : 0;
+        balls[n].pos.x = rd_d(phys, 0);
+        balls[n].pos.y = rd_d(phys, 8);
+        balls[n].radius = rd_d(phys, 0x20);
+        n++;
+    }
+
+    {
+        void *base = (__bridge void *)cueObj;
+        void *phys = (char *)base + B_PHYS;
+        cue->number = 0;
+        cue->classification = 0;
+        cue->on_table = 1;
+        cue->pos.x = rd_d(phys, 0);
+        cue->pos.y = rd_d(phys, 8);
+        cue->radius = rd_d(phys, 0x20);
+    }
+
+    *np = 0;
+    for (i = 0; i < 6; i++) {
+        @try {
+            CGPoint p = [table getPositionForPocket:(unsigned long long)i];
+            if (isnan(p.x) || isnan(p.y)) continue;
+            pockets[(*np)].x = p.x;
+            pockets[(*np)].y = p.y;
+            (*np)++;
+        } @catch (__unused NSException *e) { }
+    }
+    return n;
+}
+
+static BOOL apply_best_aim(VisualCueLike *vc)
+{
+    PoolTable *table = ivar_obj(vc, VC_TABLE);
+    aim_ball balls[40];
+    aim_ball cue;
+    vec2 pockets[8];
+    int n = 0, np = 0;
+    aim_result res;
+
+    if (!table) return NO;
+    @try {
+        n = collect_table(table, balls, 40, &cue, pockets, &np);
+    } @catch (__unused NSException *e) { return NO; }
+    if (n <= 0 || np <= 0) return NO;
+
+    if (!aim_best(&cue, balls, n, pockets, np, cue.radius, &res) || !res.valid) return NO;
+
+    CGPoint ghost = CGPointMake(res.ghost.x, res.ghost.y);
+    MCNumber ang = [vc getAngleFromPoint:ghost];
+    [vc setAimAngle:ang];
+    return YES;
+}
+
+%hook VisualCue
+
+- (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event
+{
+    if (gEnabled) {
+        @try { apply_best_aim((VisualCueLike *)self); }
+        @catch (__unused NSException *e) { }
+    }
+    %orig;
+}
+
+- (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event
+{
+    %orig;
+    if (gEnabled) {
+        // 可选:拖拽期间持续吸附(默认关闭,避免完全接管手感)
+        // @try { apply_best_aim((VisualCueLike *)self); } @catch (...) {}
+    }
+}
+
+%end
+
+// ---------------- 悬浮开关 ----------------
+static UIButton *gButton = nil;
+
+static void install_overlay(void)
+{
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+        UIWindow *win = [UIApplication sharedApplication].keyWindow;
+        if (!win || gButton) return;
+        gButton = [UIButton buttonWithType:UIButtonTypeSystem];
+        gButton.frame = CGRectMake(20, 120, 108, 40);
+        gButton.backgroundColor = [UIColor colorWithWhite:0 alpha:0.65];
+        gButton.layer.cornerRadius = 8;
+        [gButton setTitle:@"AIM OFF" forState:UIControlStateNormal];
+        [gButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+        [gButton addTarget:gButton action:@selector(toggleAim:) forControlEvents:UIControlEventTouchUpInside];
+        [win addSubview:gButton];
+    });
+}
+
+@interface NSObject (AimToggle)
+- (void)toggleAim:(id)sender;
+@end
+
+@implementation NSObject (AimToggle)
+- (void)toggleAim:(id)sender
+{
+    gEnabled = !gEnabled;
+    [(UIButton *)sender setTitle:(gEnabled ? @"AIM ON" : @"AIM OFF") forState:UIControlStateNormal];
+}
+@end
+
+%ctor
+{
+    install_overlay();
+    NSLog(@"[AimAssist] loaded (cutLimit=%.0f power=%.2f)", gCutLimit, gPowerRatio);
+}
