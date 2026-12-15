@@ -121,6 +121,9 @@ static double   gDecel        = 0.0;
 static double   gPrevCueSpeed = 0.0;
 static double   gPrevTick     = 0.0;
 static double   gAccum        = 0.0;
+static BOOL     gInTick       = NO;     /* حارس إعادة الدخول ضد التجميد */
+static long     gLastSolveHash = 0;
+static double   gLastSolveAt   = 0.0;
 
 static int      gFlashColor[NA_MAX_POCKETS];
 static double   gFlashTime[NA_MAX_POCKETS];
@@ -135,9 +138,13 @@ static inline BOOL NAMemReadable(const void *addr, size_t len)
 {
     if (!addr) return NO;
     /* iOS SDK لا يصدّر mach_vm_region ولا vm_region — نستخدم mincore من libc */
-    long ps = sysconf(_SC_PAGESIZE);
-    uintptr_t page = (ps > 0) ? (uintptr_t)ps : 4096;
-    if ((page & (page - 1)) != 0) page = 4096;   /* يجب أن تكون قوة من اثنين */
+    static uintptr_t cachedPage = 0;
+    if (!cachedPage) {
+        long ps = sysconf(_SC_PAGESIZE);
+        cachedPage = (ps > 0) ? (uintptr_t)ps : 4096;
+        if ((cachedPage & (cachedPage - 1)) != 0) cachedPage = 4096;   /* قوة من اثنين */
+    }
+    uintptr_t page = cachedPage;
     uintptr_t start = (uintptr_t)addr & ~(page - 1);
     uintptr_t end = (uintptr_t)addr + len;
     uintptr_t p;
@@ -259,7 +266,6 @@ static CGPoint NAProject(const NAProj *p, na_vec w)
 
 static inline BOOL NAObjBigEnough(id obj, size_t need) {
     if (!obj) return NO;
-    if (!NAMemReadable((__bridge void *)obj, sizeof(void *))) return NO;
     Class c = object_getClass(obj);
     if (!c) return NO;
     size_t sz = class_getInstanceSize(c);
@@ -616,6 +622,181 @@ static void NAArm(VisualCueLike *vc, GameManagerLike *gm,
     gNextActionAt = NANow() + MAX(0.08, cfg.aimDelay);
 }
 
+/* =====================================================================
+ *  محاكاة تصويب يدوي: اتجاه العصا/قوتها الحاليتان + تصادم الكرات
+ *  (تعمل حتى والأوتو بلاي مطفأ — تُظهر أين ستقف الكرتان)
+ * ===================================================================== */
+
+static double NADeltaAngle(double a)
+{
+    const double PI = 3.141592653589793;
+    while (a > PI) a -= 2.0 * PI;
+    while (a <= -PI) a += 2.0 * PI;
+    return a;
+}
+
+/* معايرة ذاتية: getAngleFromPoint لنقطتين معروفتين الاتجاه من الكرة البيضاء */
+static BOOL NAGetAimDir(VisualCueLike *vc, na_vec cuePos, na_vec *outDir)
+{
+    const double PI = 3.141592653589793;
+    MCNumber aE, aN, aC;
+    double span, phi;
+    (void)PI;
+    if (!vc || !outDir) return NO;
+    @try {
+        aE = [vc getAngleFromPoint:CGPointMake(cuePos.x + 100.0, cuePos.y)];
+        aN = [vc getAngleFromPoint:CGPointMake(cuePos.x, cuePos.y + 100.0)];
+        aC = [vc aimAngle];
+    } @catch (__unused NSException *e) { return NO; }
+    if (!isfinite(aE.v) || !isfinite(aN.v) || !isfinite(aC.v)) return NO;
+    span = NADeltaAngle(aN.v - aE.v);
+    if (fabs(span) < 0.01) return NO;
+    phi = ((span > 0.0) ? 1.0 : -1.0) * NADeltaAngle(aC.v - aE.v);
+    *outDir = na_v(cos(phi), sin(phi));
+    return YES;
+}
+
+static void NASimulateAim(na_vec cuePos, na_vec dir0, double speed0, double cueR,
+                          const na_ball *balls, int n, const na_table *t,
+                          double decel,
+                          na_vec *cuePts, int maxCue, int *outCueN, na_vec *cueStop,
+                          int *hitIdx, na_vec *ghostPt,
+                          na_vec *objPts, int maxObj, int *outObjN, na_vec *objStop)
+{
+    na_vec pos = cuePos;
+    na_vec d = na_norm(dir0);
+    double E = speed0 * speed0;      /* طاقة حركية ∝ v² */
+    int cn = 0, skipIdx = -1, iter;
+    double R = (cueR > 0.0) ? cueR : 1.0;
+
+    if (outCueN) *outCueN = 0;
+    if (outObjN) *outObjN = 0;
+    if (hitIdx) *hitIdx = -1;
+    if (cueStop) *cueStop = cuePos;
+    if (objStop) *objStop = cuePos;
+    if (cuePts && maxCue > 0) cuePts[cn++] = pos;
+
+    for (iter = 0; iter < 10; iter++) {
+        double travelMax, tBall = 1e18, tRail = 1e18;
+        na_vec railN = na_v(0, 0);
+        int ballIdx = -1, i, pk;
+
+        if (E <= 1e-9) break;
+        travelMax = (decel > 1e-9) ? E / (2.0 * decel) : 1e9;
+
+        /* أقرب كرة في الطريق */
+        for (i = 0; i < n; i++) {
+            na_vec rel;
+            double proj, perp2, rad, th;
+            if (!balls[i].on_table || balls[i].number == 0 || i == skipIdx) continue;
+            rel = na_sub(balls[i].pos, pos);
+            proj = na_dot(rel, d);
+            if (proj <= 0.0) continue;
+            perp2 = na_dot(rel, rel) - proj * proj;
+            rad = R + balls[i].radius;
+            if (perp2 > rad * rad) continue;
+            th = proj - sqrt(rad * rad - perp2);
+            if (th < 1e-4) th = 0.0;
+            if (th < tBall) { tBall = th; ballIdx = i; }
+        }
+
+        /* أقرب كوشن */
+        if (d.x > 1e-12) { double th = (t->max.x - R - pos.x) / d.x; if (th > 1e-4 && th < tRail) { tRail = th; railN = na_v(-1, 0); } }
+        if (d.x < -1e-12) { double th = (t->min.x + R - pos.x) / d.x; if (th > 1e-4 && th < tRail) { tRail = th; railN = na_v(1, 0); } }
+        if (d.y > 1e-12) { double th = (t->max.y - R - pos.y) / d.y; if (th > 1e-4 && th < tRail) { tRail = th; railN = na_v(0, -1); } }
+        if (d.y < -1e-12) { double th = (t->min.y + R - pos.y) / d.y; if (th > 1e-4 && th < tRail) { tRail = th; railN = na_v(0, 1); } }
+
+        /* جيب في الطريق؟ */
+        {
+            double tLim = travelMax;
+            na_vec endp0;
+            if (tBall < tLim) tLim = tBall;
+            if (tRail < tLim) tLim = tRail;
+            endp0 = na_add(pos, na_scale(d, tLim));
+            for (pk = 0; pk < t->pocket_count; pk++) {
+                /* مسافة مركز الجيب من القطعة pos..endp0 */
+                na_vec seg = na_sub(endp0, pos);
+                na_vec rel = na_sub(t->pockets[pk], pos);
+                double L2 = na_dot(seg, seg);
+                double tt = (L2 > 1e-12) ? na_dot(rel, seg) / L2 : 0.0;
+                na_vec closest;
+                if (tt < 0.0) tt = 0.0;
+                if (tt > 1.0) tt = 1.0;
+                closest = na_add(pos, na_scale(seg, tt));
+                if (na_dist(closest, t->pockets[pk]) < t->pocket_radius * 0.55) {
+                    pos = closest;
+                    if (cuePts && cn < maxCue) cuePts[cn++] = pos;
+                    if (cueStop) *cueStop = pos;
+                    if (outCueN) *outCueN = cn;
+                    return;
+                }
+            }
+        }
+
+        if (ballIdx < 0 && tRail >= 1e17) {
+            /* لا اصطدام: توقف بالقصور */
+            pos = na_add(pos, na_scale(d, travelMax));
+            if (cuePts && cn < maxCue) cuePts[cn++] = pos;
+            break;
+        }
+
+        if (tBall <= tRail && tBall <= travelMax) {
+            double speedNow, cdot, objSpeed, cueE;
+            na_vec objDir, raw, ghost;
+            int railsDummy = 0;
+
+            ghost = na_add(pos, na_scale(d, tBall));
+            E -= 2.0 * decel * tBall;
+            if (E < 0.0) E = 0.0;
+            speedNow = sqrt(E);
+            objDir = na_norm(na_sub(balls[ballIdx].pos, ghost));
+            cdot = na_clamp(na_dot(d, objDir), -1.0, 1.0);
+            objSpeed = speedNow * cdot * 0.96;
+
+            if (cuePts && cn < maxCue) cuePts[cn++] = ghost;
+            if (ghostPt) *ghostPt = ghost;
+            if (hitIdx && *hitIdx < 0) *hitIdx = ballIdx;
+
+            /* مسار الكرة المضروبة حتى توقفها */
+            if (objPts && outObjN && objSpeed > 1e-6) {
+                *outObjN = na_predict_path(balls[ballIdx].pos,
+                                            na_scale(objDir, objSpeed),
+                                            t, decel, 2, maxObj, objPts, objStop, &railsDummy);
+            }
+
+            /* انحراف الكرة البيضاء (المركّبة المماسية) */
+            raw = na_sub(d, na_scale(objDir, cdot));
+            cueE = E * na_dot(raw, raw);
+            pos = ghost;
+            skipIdx = ballIdx;
+            if (cueE <= 1e-9 || na_len(raw) < 1e-6) { E = 0.0; break; }
+            d = na_norm(raw);
+            E = cueE;
+            continue;
+        }
+
+        if (tRail <= travelMax) {
+            double dn;
+            pos = na_add(pos, na_scale(d, tRail));
+            E -= 2.0 * decel * tRail;
+            if (E < 0.0) E = 0.0;
+            E *= 0.5625;   /* سرعة ×0.75 بعد الكوشن (تقريب طاقة) */
+            if (cuePts && cn < maxCue) cuePts[cn++] = pos;
+            dn = na_dot(d, railN);
+            d = na_norm(na_sub(d, na_scale(railN, 2.0 * dn)));
+            continue;
+        }
+
+        /* الطاقة تنفد قبل أي اصطدام */
+        pos = na_add(pos, na_scale(d, travelMax));
+        if (cuePts && cn < maxCue) cuePts[cn++] = pos;
+        break;
+    }
+
+    if (cueStop) *cueStop = pos;
+    if (outCueN) *outCueN = cn;
+}
+
 static void NATickThrottled(double dt)
 {
     double now = NANow();
@@ -624,6 +805,8 @@ static void NATickThrottled(double dt)
     gAccum += dt;
     if (gAccum < 0.09) return;      /* ~11 هرتز */
     gAccum = 0.0;
+    if (gInTick) return;            /* إعادة دخول متداخلة — امنع التجميد */
+    gInTick = YES;
 
     VisualCueLike *vc = gVC;
     NAConfig *cfg = [NAConfig shared];
@@ -632,11 +815,12 @@ static void NATickThrottled(double dt)
         gDbgStage = vc ? 0 : 1;
         [[NAOverlay shared] beginFrame];
         [[NAOverlay shared] endFrame];
+        gInTick = NO;
         return;
     }
 
     PoolTableLike *table = NAObjAt(vc, VC_TABLE);
-    if (!table) { gDbgStage = 2; return; }
+    if (!table) { gDbgStage = 2; gInTick = NO; return; }
 
     na_ball balls[NA_MAX_BALLS];
     na_ball cue;
@@ -648,6 +832,7 @@ static void NATickThrottled(double dt)
         gDbgBalls = 0;
         [[NAOverlay shared] beginFrame];
         [[NAOverlay shared] endFrame];
+        gInTick = NO;
         return;
     }
     gDbgStage = 4;
@@ -662,7 +847,18 @@ static void NATickThrottled(double dt)
         switch (gState) {
             case NAStateIdle:
                 if (!moving && NAIsMyTurn(vc)) {
-                    NAArm(vc, gGM, balls, n, &cue, &t);
+                    /* كاش الحلّ: لا نعيد حساب نفس الوضعية الثابتة ~11 مرة/ثانية */
+                    long hh = (long)(cue.pos.x * 8.0) * 1000003L + (long)(cue.pos.y * 8.0);
+                    int bi;
+                    for (bi = 0; bi < n; bi++) {
+                        hh += (long)(balls[bi].pos.x * 8.0) * 31L + (long)(balls[bi].pos.y * 8.0);
+                        hh += (long)balls[bi].number * 7919L + (balls[bi].on_table ? 13L : 0L);
+                    }
+                    if (hh != gLastSolveHash || now - gLastSolveAt > 0.6) {
+                        gLastSolveHash = hh;
+                        gLastSolveAt = now;
+                        NAArm(vc, gGM, balls, n, &cue, &t);
+                    }
                 }
                 break;
 
@@ -790,36 +986,48 @@ static void NATickThrottled(double dt)
             }
         }
 
-        /* الكرة البيضاء: خط توقع من التصويب الحالي */
-        if (cfg.aimLines && gState == NAStateIdle) {
-            na_vec stop;
-            na_vec path[NA_MAX_PATH];
-            int count, k, rails = 0;
-            double speed = 0.0;
-
-            @try { speed = [vc power].v; } @catch (__unused NSException *e) { speed = 0.0; }
-            if (speed < 0.01) speed = 0.5;
-
-            {
+        /* الكرة البيضاء: محاكاة من اتجاه العصا وقوتها الحاليتين (حتى بدون أوتو بلاي) */
+        if (cfg.aimLines && !NAAnythingMoving(balls, n, &cue)) {
+            na_vec aimDir;
+            double pw = 0.0;
+            @try { pw = [vc power].v; } @catch (__unused NSException *e) { pw = 0.0; }
+            if (NAGetAimDir(vc, cue.pos, &aimDir)) {
                 double diag = na_dist(t.min, t.max);
-                double v = diag * 1.05 * speed * cfg.predictPower;
-                na_vec dir = cue.vel;
-                if (na_len(dir) < 0.1) {
-                    /* الاتجاه الحقيقي للعصا غير متاح هنا؛ نستعمل اتجاه الضربة الحالية إن وُجد */
-                    if (gHasShot && gCurrentShot.valid) dir = gCurrentShot.aim_dir;
-                    else dir = na_v(1, 0);
+                double v0 = diag * 1.05 * na_clamp(pw, 0.0, 1.0) * cfg.predictPower;
+                if (pw < 0.01) v0 = diag * 0.5 * cfg.predictPower;
+                na_vec cuePath[NA_MAX_PATH];
+                na_vec objPath[NA_MAX_PATH];
+                na_vec cueStop, objStop, ghostPt;
+                int cn = 0, on2 = 0, hit = -1, k2;
+
+                NASimulateAim(cue.pos, aimDir, v0, cue.radius, balls, n, &t, gDecel,
+                              cuePath, NA_MAX_PATH, &cn, &cueStop,
+                              &hit, &ghostPt, objPath, NA_MAX_PATH, &on2, &objStop);
+
+                if (cn >= 2) {
+                    for (k2 = 0; k2 < cn; k2++) pts[k2] = NAProject(&gProj, cuePath[k2]);
+                    [ov addPolyline:pts count:(NSUInteger)cn
+                              color:NAGoldWithAlpha(0.85) width:2.2 dashed:YES];
                 }
-                count = na_predict_path(cue.pos, na_scale(na_norm(dir), v), &t, gDecel,
-                                        2, NA_MAX_PATH, path, &stop, &rails);
-                if (count >= 2) {
-                    for (k = 0; k < count; k++) pts[k] = NAProject(&gProj, path[k]);
-                    [ov addPolyline:pts count:(NSUInteger)count
-                              color:NAGoldWithAlpha(0.80) width:2.0 dashed:YES];
-                    if (cfg.ghostBall) {
-                        CGPoint sc = NAProject(&gProj, stop);
-                        [ov addRing:sc radius:(CGFloat)(cue.radius * gProj.scale)
-                              color:NAGoldWithAlpha(0.9) width:2.0 glow:YES];
+                if (hit >= 0 && hit < n) {
+                    if (on2 >= 2) {
+                        double r2, g2, b2;
+                        na_ball_color(balls[hit].number, &r2, &g2, &b2);
+                        for (k2 = 0; k2 < on2; k2++) pts[k2] = NAProject(&gProj, objPath[k2]);
+                        [ov addPolyline:pts count:(NSUInteger)on2
+                                  color:[UIColor colorWithRed:(CGFloat)r2 green:(CGFloat)g2 blue:(CGFloat)b2 alpha:0.95]
+                                  width:2.6 dashed:NO];
                     }
+                    if (cfg.ghostBall) {
+                        CGPoint gs = NAProject(&gProj, ghostPt);
+                        [ov addRing:gs radius:(CGFloat)(cue.radius * gProj.scale)
+                              color:NAGoldBright() width:2.2 glow:NO];
+                    }
+                }
+                if (cfg.ghostBall && cn >= 1) {
+                    CGPoint ss = NAProject(&gProj, cueStop);
+                    [ov addRing:ss radius:(CGFloat)(cue.radius * gProj.scale)
+                          color:NAGoldWithAlpha(0.9) width:2.0 glow:NO];
                 }
             }
         }
@@ -853,6 +1061,7 @@ static void NATickThrottled(double dt)
     }
 
     [ov endFrame];
+    gInTick = NO;
 }
 
 /* =====================================================================
