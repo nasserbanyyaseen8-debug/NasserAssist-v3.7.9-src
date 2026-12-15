@@ -1,7 +1,7 @@
 /*
- * NAMenu.m â€” Nasser X Sari
- * Ù„ÙˆØ­Ø© ØªØ­ÙƒÙ… Ø°Ù‡Ø¨ÙŠØ©/Ø³ÙˆØ¯Ø§Ø¡ + Ø²Ø± Ø¹Ø§Ø¦Ù… "NS" + Ù…ÙØªØ§Ø­ ØªØ´ØºÙŠÙ„/Ø¥ÙŠÙ‚Ø§Ù ØªØ­ØªÙ‡.
- * ÙƒÙ„ Ø´ÙŠØ¡ UIKit Ø®Ø§Ù„Øµ â€” Ù„Ø§ ÙŠØ¹ØªÙ…Ø¯ Ø¹Ù„Ù‰ Ø£ÙŠ Ù…ÙƒØªØ¨Ø© Ø¥Ø¶Ø§ÙÙŠØ©.
+ * NAMenu.m — Nasser X Sari
+ * لوحة تحكم ذهبية/سوداء + زر عائم "NS" + مفتاح تشغيل/إيقاف تحته.
+ * كل شيء UIKit خالص — لا يعتمد على أي مكتبة إضافية.
  */
 
 #import "NAMenu.h"
@@ -9,7 +9,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
 
-/* ============================ Ø£Ø¯ÙˆØ§Øª ============================ */
+/* ============================ أدوات ============================ */
 
 static char kNAAssocKey;
 
@@ -33,7 +33,7 @@ static UIView *NASeparator(void)
     return v;
 }
 
-/* ============================ Ø§Ù„Ù„ÙˆØ­Ø© ============================ */
+/* ============================ اللوحة ============================ */
 
 @interface NAMenuPanel : UIView <UIGestureRecognizerDelegate>
 @property (nonatomic, strong) UIStackView *stack;
@@ -60,7 +60,7 @@ static UIView *NASeparator(void)
     return self;
 }
 
-/* ---------- Ø¹Ù†Ø§ØµØ± ---------- */
+/* ---------- عناصر ---------- */
 
 - (UIView *)sectionHeader:(NSString *)title
 {
@@ -154,7 +154,7 @@ static UIView *NASeparator(void)
     UILabel *val = [self.sliderLabels objectForKey:key];
     if (!val) return;
     if ([key isEqualToString:@"aimDelay"]) {
-        val.text = [NSString stringWithFormat:@"%.2f Ø«", v];
+        val.text = [NSString stringWithFormat:@"%.2f ث", v];
     } else {
         val.text = [NSString stringWithFormat:@"%.2f", v];
     }
@@ -171,7 +171,7 @@ static UIView *NASeparator(void)
     h.spacing = 6.0;
     h.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSArray *titles = @[ @"Ø´Ø±Ø³", @"Ø¢Ù…Ù†", @"Ù…Ø­Ø§ÙƒØ§Ø©" ];
+    NSArray *titles = @[ @"شرس", @"آمن", @"محاكاة" ];
     for (NSInteger i = 0; i < 3; i++) {
         UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
         b.translatesAutoresizingMaskIntoConstraints = NO;
@@ -205,7 +205,7 @@ static UIView *NASeparator(void)
 
     UIButton *minus = [UIButton buttonWithType:UIButtonTypeSystem];
     minus.translatesAutoresizingMaskIntoConstraints = NO;
-    [minus setTitle:@"âˆ’" forState:UIControlStateNormal];
+    [minus setTitle:@"−" forState:UIControlStateNormal];
     [minus setTitleColor:NAGoldBright() forState:UIControlStateNormal];
     minus.titleLabel.font = [UIFont systemFontOfSize:19 weight:UIFontWeightBold];
     minus.layer.cornerRadius = 7.0;
@@ -248,13 +248,13 @@ static UIView *NASeparator(void)
     return row;
 }
 
-/* ---------- Ø¨Ù†Ø§Ø¡ Ø§Ù„ÙˆØ§Ø¬Ù‡Ø© ---------- */
+/* ---------- بناء الواجهة ---------- */
 
 - (void)buildUI
 {
     self.translatesAutoresizingMaskIntoConstraints = NO;
 
-    /* Ø®Ù„ÙÙŠØ© Ø³ÙˆØ¯Ø§Ø¡ + Ø­Ø¯ÙˆØ¯ Ø°Ù‡Ø¨ÙŠØ© Ù…ØªÙˆÙ‡Ø¬Ø© */
+    /* خلفية سوداء + حدود ذهبية متوهجة */
     self.backgroundColor = NAInk();
     self.layer.cornerRadius = 20.0;
     self.layer.borderWidth = 1.0;
@@ -265,7 +265,7 @@ static UIView *NASeparator(void)
     self.layer.shadowOffset = CGSizeMake(0, 0);
     self.layer.masksToBounds = NO;
 
-    /* ---------- Ø§Ù„ØªØ±ÙˆÙŠØ³Ø© ---------- */
+    /* ---------- الترويسة ---------- */
     UIView *header = [[UIView alloc] initWithFrame:CGRectZero];
     header.translatesAutoresizingMaskIntoConstraints = NO;
 
@@ -280,12 +280,12 @@ static UIView *NASeparator(void)
     UILabel *title = NALabel(@"NASSER X SARI", 12.5, [UIColor colorWithWhite:0.95 alpha:1.0], UIFontWeightHeavy);
     title.translatesAutoresizingMaskIntoConstraints = NO;
 
-    UILabel *sub = NALabel(@"8 BALL POOL Â· AUTOPLAY", 9.5, NAGoldWithAlpha(0.75), UIFontWeightSemibold);
+    UILabel *sub = NALabel(@"8 BALL POOL · AUTOPLAY", 9.5, NAGoldWithAlpha(0.75), UIFontWeightSemibold);
     sub.translatesAutoresizingMaskIntoConstraints = NO;
 
     UIButton *close = [UIButton buttonWithType:UIButtonTypeSystem];
     close.translatesAutoresizingMaskIntoConstraints = NO;
-    [close setTitle:@"âœ•" forState:UIControlStateNormal];
+    [close setTitle:@"✕" forState:UIControlStateNormal];
     [close setTitleColor:NAGold() forState:UIControlStateNormal];
     close.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightBold];
     [close addTarget:self action:@selector(closeTapped) forControlEvents:UIControlEventTouchUpInside];
@@ -307,7 +307,7 @@ static UIView *NASeparator(void)
     [close.heightAnchor constraintEqualToConstant:32].active = YES;
     [header.heightAnchor constraintEqualToConstant:64].active = YES;
 
-    /* ---------- Ø§Ù„Ù…Ø­ØªÙˆÙ‰ ---------- */
+    /* ---------- المحتوى ---------- */
     self.scroll = [[UIScrollView alloc] initWithFrame:CGRectZero];
     self.scroll.translatesAutoresizingMaskIntoConstraints = NO;
     self.scroll.showsVerticalScrollIndicator = NO;
@@ -319,37 +319,37 @@ static UIView *NASeparator(void)
     self.stack.alignment = UIStackViewAlignmentFill;
     self.stack.translatesAutoresizingMaskIntoConstraints = NO;
 
-    [self.stack addArrangedSubview:[self sectionHeader:@"Ù†Ù…Ø· Ø§Ù„Ù„Ø¹Ø¨"]];
+    [self.stack addArrangedSubview:[self sectionHeader:@"نمط اللعب"]];
     [self.stack addArrangedSubview:[self modeRow]];
-    [self.stack addArrangedSubview:[self sectionHeader:@"Ø§Ù„ØªØ´ØºÙŠÙ„ Ø§Ù„ØªÙ„Ù‚Ø§Ø¦ÙŠ"]];
-    [self.stack addArrangedSubview:[self switchRow:@"Ø£ÙˆØªÙˆ Ø¨Ù„Ø§ÙŠ" key:@"autoPlay"]];
-    [self.stack addArrangedSubview:[self sliderRow:@"Ù‚ÙˆØ© Ø§Ù„Ø¶Ø±Ø¨Ø©" key:@"powerScale" min:0.30 max:1.00]];
-    [self.stack addArrangedSubview:[self sliderRow:@"ØªØ£Ø®ÙŠØ± Ù‚Ø¨Ù„ Ø§Ù„Ø¶Ø±Ø¨Ø©" key:@"aimDelay" min:0.0 max:2.0]];
-    [self.stack addArrangedSubview:[self sectionHeader:@"Ø§Ù„Ø®Ø·ÙˆØ· ÙˆØ§Ù„ØªÙˆÙ‚Ø¹"]];
-    [self.stack addArrangedSubview:[self switchRow:@"Ø®Ø·ÙˆØ· ØªÙˆÙ‚Ø¹ Ù„ÙƒÙ„ ÙƒØ±Ø©" key:@"aimLines"]];
-    [self.stack addArrangedSubview:[self switchRow:@"Ø§Ù„ÙƒØ±Ø© Ø§Ù„ÙˆÙ‡Ù…ÙŠØ©" key:@"ghostBall"]];
-    [self.stack addArrangedSubview:[self sliderRow:@"Ø³Ù…Ø§ÙƒØ©/Ù‚ÙˆØ© Ø§Ù„Ø®Ø·" key:@"predictPower" min:0.50 max:1.00]];
-    [self.stack addArrangedSubview:[self sliderRow:@"Ø´ÙØ§ÙÙŠØ© Ø§Ù„ÙƒØ±Ø© Ø§Ù„ÙˆÙ‡Ù…ÙŠØ©" key:@"ghostAlpha" min:0.0 max:1.0]];
-    [self.stack addArrangedSubview:[self sectionHeader:@"Ø§Ù„Ø·Ø§ÙˆÙ„Ø©"]];
-    [self.stack addArrangedSubview:[self switchRow:@"Ø¥Ø¶Ø§Ø¡Ø© Ø§Ù„Ø¬ÙŠÙˆØ¨ Ø£Ø®Ø¶Ø±/Ø£Ø­Ù…Ø±" key:@"pocketLights"]];
-    [self.stack addArrangedSubview:[self switchRow:@"Ø¶Ø±Ø¨Ø© Ø§Ù„Ø­Ø§ÙØ© Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠØ©" key:@"edgeShot"]];
-    [self.stack addArrangedSubview:[self switchRow:@"Ø¶Ø±Ø¨Ø§Øª Ø§Ù„Ø¨Ù†Ùƒ" key:@"bankShots"]];
+    [self.stack addArrangedSubview:[self sectionHeader:@"التشغيل التلقائي"]];
+    [self.stack addArrangedSubview:[self switchRow:@"أوتو بلاي" key:@"autoPlay"]];
+    [self.stack addArrangedSubview:[self sliderRow:@"قوة الضربة" key:@"powerScale" min:0.30 max:1.00]];
+    [self.stack addArrangedSubview:[self sliderRow:@"تأخير قبل الضربة" key:@"aimDelay" min:0.0 max:2.0]];
+    [self.stack addArrangedSubview:[self sectionHeader:@"الخطوط والتوقع"]];
+    [self.stack addArrangedSubview:[self switchRow:@"خطوط توقع لكل كرة" key:@"aimLines"]];
+    [self.stack addArrangedSubview:[self switchRow:@"الكرة الوهمية" key:@"ghostBall"]];
+    [self.stack addArrangedSubview:[self sliderRow:@"سماكة/قوة الخط" key:@"predictPower" min:0.50 max:1.00]];
+    [self.stack addArrangedSubview:[self sliderRow:@"شفافية الكرة الوهمية" key:@"ghostAlpha" min:0.0 max:1.0]];
+    [self.stack addArrangedSubview:[self sectionHeader:@"الطاولة"]];
+    [self.stack addArrangedSubview:[self switchRow:@"إضاءة الجيوب أخضر/أحمر" key:@"pocketLights"]];
+    [self.stack addArrangedSubview:[self switchRow:@"ضربة الحافة الداخلية" key:@"edgeShot"]];
+    [self.stack addArrangedSubview:[self switchRow:@"ضربات البنك" key:@"bankShots"]];
     [self.stack addArrangedSubview:[self stepperRow:@"قفل الجيب (-1 تلقائي)" key:@"lockedPocket" step:1.0]];
-    [self.stack addArrangedSubview:[self sectionHeader:@"Ù…Ø¹Ø§ÙŠØ±Ø© Ø§Ù„Ø±Ø³Ù…"]];
-    [self.stack addArrangedSubview:[self stepperRow:@"Ø¥Ø²Ø§Ø­Ø© Ø£ÙÙ‚ÙŠØ©" key:@"nudgeX" step:2.0]];
-    [self.stack addArrangedSubview:[self stepperRow:@"Ø¥Ø²Ø§Ø­Ø© Ø¹Ù…ÙˆØ¯ÙŠØ©" key:@"nudgeY" step:2.0]];
-    [self.stack addArrangedSubview:[self stepperRow:@"Ù…Ù‚ÙŠØ§Ø³" key:@"nudgeScale" step:0.01]];
+    [self.stack addArrangedSubview:[self sectionHeader:@"معايرة الرسم"]];
+    [self.stack addArrangedSubview:[self stepperRow:@"إزاحة أفقية" key:@"nudgeX" step:2.0]];
+    [self.stack addArrangedSubview:[self stepperRow:@"إزاحة عمودية" key:@"nudgeY" step:2.0]];
+    [self.stack addArrangedSubview:[self stepperRow:@"مقياس" key:@"nudgeScale" step:0.01]];
 
     [self.scroll addSubview:self.stack];
     [self addSubview:header];
     [self addSubview:self.scroll];
 
-    UILabel *footer = NALabel(@"NASSER X SARI Â· v3.7", 9.0, NAGoldWithAlpha(0.55), UIFontWeightSemibold);
+    UILabel *footer = NALabel(@"NASSER X SARI · v3.7", 9.0, NAGoldWithAlpha(0.55), UIFontWeightSemibold);
     footer.translatesAutoresizingMaskIntoConstraints = NO;
     footer.textAlignment = NSTextAlignmentCenter;
     [self addSubview:footer];
 
-    /* ---------- Ø§Ù„Ù‚ÙŠÙˆØ¯ ---------- */
+    /* ---------- القيود ---------- */
     [header.topAnchor constraintEqualToAnchor:self.topAnchor].active = YES;
     [header.leadingAnchor constraintEqualToAnchor:self.leadingAnchor].active = YES;
     [header.trailingAnchor constraintEqualToAnchor:self.trailingAnchor].active = YES;
@@ -371,7 +371,7 @@ static UIView *NASeparator(void)
     [footer.heightAnchor constraintEqualToConstant:14].active = YES;
 }
 
-/* ---------- Ø§Ù„Ø£Ø­Ø¯Ø§Ø« ---------- */
+/* ---------- الأحداث ---------- */
 
 - (void)refreshModeButtons
 {
@@ -459,7 +459,7 @@ static UIView *NASeparator(void)
 
 @end
 
-/* ============================ Ø§Ù„Ù…ØªØ­ÙƒÙ… ============================ */
+/* ============================ المتحكم ============================ */
 
 @interface NAMenuController () <UIGestureRecognizerDelegate>
 @property (nonatomic, strong) UIButton *floatButton;
@@ -521,7 +521,7 @@ static UIView *NASeparator(void)
     CGPoint c = self.floatCenter;
     if (c.x < 0) c = CGPointMake(win.bounds.size.width - 40.0, 150.0);
 
-    /* ---------- Ø§Ù„Ø²Ø± Ø§Ù„Ø¹Ø§Ø¦Ù…: Ø­Ø±ÙØ§Ù† NS Ø¨Ø¯ÙˆÙ† Ø£ÙŠ Ø¯Ø§Ø¦Ø±Ø© ---------- */
+    /* ---------- الزر العائم: حرفان NS بدون أي دائرة ---------- */
     UIButton *fb = [UIButton buttonWithType:UIButtonTypeCustom];
     fb.frame = CGRectMake(c.x - w / 2.0, c.y - h / 2.0, w, h);
     fb.backgroundColor = [UIColor clearColor];
@@ -540,7 +540,7 @@ static UIView *NASeparator(void)
     pan.delegate = self;
     [fb addGestureRecognizer:pan];
 
-    /* Ù†Ø¨Ø¶Ø© ØªÙˆÙ‡Ø¬ */
+    /* نبضة توهج */
     CABasicAnimation *pulse = [CABasicAnimation animationWithKeyPath:@"shadowOpacity"];
     pulse.fromValue = @0.45;
     pulse.toValue = @1.0;
@@ -552,7 +552,7 @@ static UIView *NASeparator(void)
     [win addSubview:fb];
     self.floatButton = fb;
 
-    /* ---------- Ù…ÙØªØ§Ø­ ØªØ´ØºÙŠÙ„/Ø¥ÙŠÙ‚Ø§Ù ØªØ­ØªÙ‡ ---------- */
+    /* ---------- مفتاح تشغيل/إيقاف تحته ---------- */
     UIButton *tb = [UIButton buttonWithType:UIButtonTypeCustom];
     tb.frame = CGRectMake(c.x - 40.0, CGRectGetMaxY(fb.frame) + 4.0, 80.0, 26.0);
     tb.layer.cornerRadius = 13.0;
@@ -566,7 +566,7 @@ static UIView *NASeparator(void)
 
     [self refreshUI];
 
-    /* ---------- Ø§Ù„Ù„ÙˆØ­Ø© ---------- */
+    /* ---------- اللوحة ---------- */
     NAMenuPanel *panel = [[NAMenuPanel alloc] initWithFrame:CGRectZero];
     panel.hidden = YES;
     panel.alpha = 0.0;
@@ -672,4 +672,3 @@ static UIView *NASeparator(void)
 }
 
 @end
-
