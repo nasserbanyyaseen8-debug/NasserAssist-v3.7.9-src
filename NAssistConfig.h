@@ -1,6 +1,6 @@
 /*
  * NAssistConfig.h — Nasser X Sari
- * إعدادات مشتركة بين المحرك والواجهة (محفوظة تلقائياً)
+ * إعدادات مشتركة بين المحرّك والواجهة (محفوظة تلقائياً)
  */
 
 #import <Foundation/Foundation.h>
@@ -19,14 +19,14 @@ typedef NS_ENUM(NSInteger, NAMode) {
 @property (nonatomic, assign) BOOL      enabled;        /* المفتاح العام */
 @property (nonatomic, assign) NSInteger mode;
 @property (nonatomic, assign) BOOL      autoPlay;       /* الأوتو بلاي */
-@property (nonatomic, assign) BOOL      aimLines;       /* خطوط التوقع */
+@property (nonatomic, assign) BOOL      aimLines;       /* خطوط البول */
 @property (nonatomic, assign) BOOL      ghostBall;      /* الكرة الوهمية */
 @property (nonatomic, assign) BOOL      pocketLights;   /* إضاءة الجيوب */
 @property (nonatomic, assign) BOOL      edgeShot;       /* ضربة الحافة */
 @property (nonatomic, assign) BOOL      bankShots;      /* ضربات البنك */
 
 @property (nonatomic, assign) double    powerScale;     /* 0.30 .. 1.00 */
-@property (nonatomic, assign) double    predictPower;   /* 0.50 .. 1.00  قوة خط التوقع */
+@property (nonatomic, assign) double    predictPower;   /* 0.50 .. 1.00  قوة خط البول */
 @property (nonatomic, assign) double    ghostAlpha;     /* 0.00 .. 1.00  شفافية الكرة الوهمية */
 @property (nonatomic, assign) double    aimDelay;       /* 0.0 .. 2.0 ثانية قبل الضربة */
 
@@ -39,7 +39,13 @@ typedef NS_ENUM(NSInteger, NAMode) {
 @end
 
 /* ألوان الهوية */
+#ifdef __cplusplus
+extern "C" {
+#endif
 UIColor *NAGold(void);
 UIColor *NAGoldBright(void);
 UIColor *NAInk(void);
 UIColor *NAGoldWithAlpha(CGFloat a);
+#ifdef __cplusplus
+}
+#endif
