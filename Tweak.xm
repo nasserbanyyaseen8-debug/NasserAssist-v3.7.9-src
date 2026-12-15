@@ -11,6 +11,7 @@
 #import <objc/runtime.h>
 #import <math.h>
 #import <QuartzCore/QuartzCore.h>
+#import <mach/mach.h>
 
 #import "NAssistConfig.h"
 #import "NAOverlay.h"
@@ -125,16 +126,40 @@ static int      gTargetPocket = -1;
  *  4) قراءة الذاكرة
  * ===================================================================== */
 
+static inline BOOL NAMemReadable(const void *addr, size_t len)
+{
+    if (!addr) return NO;
+    mach_vm_address_t region = (mach_vm_address_t)addr;
+    mach_vm_size_t region_size = 0;
+    vm_region_basic_info_data_64_t info;
+    mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+    mach_port_t object_name = MACH_PORT_NULL;
+    kern_return_t kr = mach_vm_region(mach_task_self(), &region, &region_size,
+                                      VM_REGION_BASIC_INFO_64,
+                                      (vm_region_info_t)&info, &count, &object_name);
+    if (kr != KERN_SUCCESS) return NO;
+    if (!(info.protection & VM_PROT_READ)) return NO;
+    uintptr_t start = (uintptr_t)addr;
+    uintptr_t end = start + len;
+    uintptr_t rstart = (uintptr_t)region;
+    uintptr_t rend = rstart + (uintptr_t)region_size;
+    return (start >= rstart && end <= rend) ? YES : NO;
+}
+
 static inline id NAObjAt(id obj, size_t off)
 {
+    if (!obj) return nil;
     void *base = (__bridge void *)obj;
+    if (!NAMemReadable((char *)base + off, sizeof(void *))) return nil;
     void *v = *(void **)((char *)base + off);
+    if (!v) return nil;
     return (__bridge id)v;
 }
 
 static inline double NADblAt(void *base, size_t off)
 {
     double v = 0.0;
+    if (!NAMemReadable((char *)base + off, sizeof(double))) return 0.0;
     memcpy(&v, (char *)base + off, sizeof(double));
     return v;
 }
@@ -142,6 +167,7 @@ static inline double NADblAt(void *base, size_t off)
 static inline int32_t NAS32At(void *base, size_t off)
 {
     int32_t v = 0;
+    if (!NAMemReadable((char *)base + off, sizeof(int32_t))) return 0;
     memcpy(&v, (char *)base + off, sizeof(int32_t));
     return v;
 }
@@ -149,6 +175,7 @@ static inline int32_t NAS32At(void *base, size_t off)
 static inline uint32_t NAU32At(void *base, size_t off)
 {
     uint32_t v = 0;
+    if (!NAMemReadable((char *)base + off, sizeof(uint32_t))) return 0;
     memcpy(&v, (char *)base + off, sizeof(uint32_t));
     return v;
 }
@@ -214,6 +241,15 @@ static CGPoint NAProject(const NAProj *p, na_vec w)
  *  6) جمع بيانات الطاولة
  * ===================================================================== */
 
+static inline BOOL NAObjBigEnough(id obj, size_t need) {
+    if (!obj) return NO;
+    if (!NAMemReadable((__bridge void *)obj, sizeof(void *))) return NO;
+    Class c = object_getClass(obj);
+    if (!c) return NO;
+    size_t sz = class_getInstanceSize(c);
+    return sz >= need;
+}
+
 static BOOL NACollect(PoolTableLike *table,
                       na_ball *balls, int cap, int *out_n,
                       na_ball *cue, na_table *t)
@@ -227,6 +263,7 @@ static BOOL NACollect(PoolTableLike *table,
     memset(t, 0, sizeof(*t));
 
     @try {
+        if (![table respondsToSelector:@selector(balls)] || ![table respondsToSelector:@selector(getCueBall)]) return NO;
         arr = [table balls];
         cueObj = [table getCueBall];
     } @catch (__unused NSException *e) {
@@ -241,6 +278,7 @@ static BOOL NACollect(PoolTableLike *table,
         PoolBallLike *b = (PoolBallLike *)[arr objectAtIndex:i];
         void *base = (__bridge void *)b;
         if (!base) continue;
+        if (!NAObjBigEnough(b, (size_t)(B_NUMBER + 8))) continue;
 
         memset(&balls[n], 0, sizeof(na_ball));
         balls[n].number         = (int)NAU32At(base, B_NUMBER);
@@ -253,7 +291,7 @@ static BOOL NACollect(PoolTableLike *table,
         balls[n].radius         = NADblAt(base, B_PHYS + PHYS_RADIUS);
 
         @try {
-            if (![b onTable]) balls[n].on_table = 0;
+            if ([b respondsToSelector:@selector(onTable)] && ![b onTable]) balls[n].on_table = 0;
         } @catch (__unused NSException *e) { }
 
         if (balls[n].radius <= 0.0 || balls[n].radius > 1e6) balls[n].radius = 1.0;
@@ -266,6 +304,7 @@ static BOOL NACollect(PoolTableLike *table,
     /* الكرة البيضاء */
     {
         void *base = (__bridge void *)cueObj;
+        if (!NAObjBigEnough(cueObj, (size_t)(B_PHYS + PHYS_RADIUS + 8))) return NO;
         memset(cue, 0, sizeof(*cue));
         cue->number  = 0;
         cue->on_table = 1;
@@ -281,10 +320,13 @@ static BOOL NACollect(PoolTableLike *table,
     /* حدود الطاولة (MCRect: 4 doubles) */
     {
         void *base = (__bridge void *)table;
-        double ox = NADblAt(base, T_BOUNDS + 0x00);
-        double oy = NADblAt(base, T_BOUNDS + 0x08);
-        double w  = NADblAt(base, T_BOUNDS + 0x10);
-        double h  = NADblAt(base, T_BOUNDS + 0x18);
+        double ox = 0, oy = 0, w = 0, h = 0;
+        if (NAObjBigEnough(table, (size_t)(T_BOUNDS + 0x20))) {
+            ox = NADblAt(base, T_BOUNDS + 0x00);
+            oy = NADblAt(base, T_BOUNDS + 0x08);
+            w  = NADblAt(base, T_BOUNDS + 0x10);
+            h  = NADblAt(base, T_BOUNDS + 0x18);
+        }
         if (isfinite(ox) && isfinite(oy) && isfinite(w) && isfinite(h) && w > 0 && h > 0) {
             t->min = na_v(ox, oy);
             t->max = na_v(ox + w, oy + h);
@@ -480,6 +522,32 @@ static void NAArm(VisualCueLike *vc, GameManagerLike *gm,
 
     if (!na_solve(cue, balls, n, t, &p, mode, group, &s)) return;
     if (!s.valid) return;
+
+    /* قفل الجيب: إعادة توجيه الضربة نحو الجيب المختار (اختياري) */
+    if (cfg.lockedPocket >= 0 && cfg.lockedPocket < t->pocket_count &&
+        s.target >= 0 && s.target < n) {
+        na_vec pk = t->pockets[cfg.lockedPocket];
+        na_vec gh = na_ghost_point(balls[s.target].pos, pk, balls[s.target].radius);
+        if (isfinite(gh.x) && isfinite(gh.y)) {
+            double R = cue->radius > 0.0 ? cue->radius : 1.0;
+            double dc = na_dist(cue->pos, gh);
+            double dobject = na_dist(balls[s.target].pos, pk);
+            if (!na_segment_blocked(cue->pos, gh, balls, n, -1, s.target, R * 0.02) &&
+                !na_segment_blocked(balls[s.target].pos, pk, balls, n, s.target, -1, R * 0.03) &&
+                dc > R * 0.6) {
+                na_vec dir = na_norm(na_sub(gh, cue->pos));
+                s.ghost = gh;
+                s.pocket = (int)cfg.lockedPocket;
+                s.aim_dir = dir;
+                s.power = na_clamp(na_power_for(dc, dobject, t, &p), 0.15, 1.0);
+                s.cut_deg = 0.0;
+                s.bank = 0;
+                s.rail_count = 0;
+                s.thin_cut = 0;
+                s.valid = 1;
+            }
+        }
+    }
 
     /* وضع المحاكاة: ارتجاف بشري بسيط */
     if (mode == NAModeHuman) {
