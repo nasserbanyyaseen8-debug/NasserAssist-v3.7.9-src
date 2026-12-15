@@ -201,12 +201,13 @@ static int    gDbgBalls = 0;
 static double gDbgProjScale = 0.0;
 static double gDbgCueX = -1.0, gDbgCueY = -1.0;
 static double gDbgWinW = 0.0, gDbgWinH = 0.0;
+static double gDbgTickMs = 0.0;
 
 extern "C" NSString *NAGetDebugStatus(void)
 {
-    return [NSString stringWithFormat:@"ticks:%ld st:%d balls:%d proj:%d scale:%.3f cue:(%.0f,%.0f) win:(%.0fx%.0f)",
+    return [NSString stringWithFormat:@"ticks:%ld st:%d balls:%d proj:%d scale:%.3f cue:(%.0f,%.0f) win:(%.0fx%.0f) ms:%.1f",
             gDbgTicks, gDbgStage, gDbgBalls, gProj.valid,
-            gDbgProjScale, gDbgCueX, gDbgCueY, gDbgWinW, gDbgWinH];
+            gDbgProjScale, gDbgCueX, gDbgCueY, gDbgWinW, gDbgWinH, gDbgTickMs];
 }
 
 static NAProj NAMakeProj(VisualCueLike *vc)
@@ -393,17 +394,35 @@ static BOOL NACollect(PoolTableLike *table,
         }
     }
 
-    /* الجيوب الستة */
-    t->pocket_count = 0;
-    for (i = 0; i < 6; i++) {
-        @try {
-            CGPoint pp = [table getPositionForPocket:(unsigned long long)i];
-            if (!isfinite(pp.x) || !isfinite(pp.y)) continue;
-            if (fabs(pp.x) > 1e7 || fabs(pp.y) > 1e7) continue;
-            t->pockets[t->pocket_count].x = pp.x;
-            t->pockets[t->pocket_count].y = pp.y;
-            t->pocket_count++;
-        } @catch (__unused NSException *e) { }
+    /* الجيوب الستة (ثابتة لكل طاولة — تُخزّن ثانية كاملة لتخفيف الحمل) */
+    {
+        static na_vec sPocketCache[6];
+        static int sPocketCacheN = 0;
+        static double sPocketCacheAt = 0.0;
+        double nowP = (double)CACurrentMediaTime();
+        if (sPocketCacheN > 0 && nowP - sPocketCacheAt < 1.0) {
+            int pi;
+            t->pocket_count = sPocketCacheN;
+            for (pi = 0; pi < sPocketCacheN && pi < NA_MAX_POCKETS; pi++) t->pockets[pi] = sPocketCache[pi];
+        } else {
+            t->pocket_count = 0;
+            for (i = 0; i < 6; i++) {
+                @try {
+                    CGPoint pp = [table getPositionForPocket:(unsigned long long)i];
+                    if (!isfinite(pp.x) || !isfinite(pp.y)) continue;
+                    if (fabs(pp.x) > 1e7 || fabs(pp.y) > 1e7) continue;
+                    t->pockets[t->pocket_count].x = pp.x;
+                    t->pockets[t->pocket_count].y = pp.y;
+                    t->pocket_count++;
+                } @catch (__unused NSException *e) { }
+            }
+            if (t->pocket_count > 0) {
+                int pi;
+                sPocketCacheN = t->pocket_count;
+                for (pi = 0; pi < sPocketCacheN && pi < 6; pi++) sPocketCache[pi] = t->pockets[pi];
+                sPocketCacheAt = nowP;
+            }
+        }
     }
     t->pocket_radius = cue->radius * 2.15;
 
@@ -800,11 +819,12 @@ static void NATickThrottled(double dt)
     gDbgTicks++;
     if (dt <= 0.0 || dt > 2.0) dt = 0.016;
     gAccum += dt;
-    /* عند حركة الكرات: تحديث كل فريم تقريباً حتى "ينسحب" الخط بسلاسة مع الكرة */
-    if (gAccum < (gWasMoving ? 0.016 : 0.09)) return;
+    /* عند حركة الكرات: ~30Hz حتى "ينسحب" الخط بسلاسة دون إغراق خيط الرسم */
+    if (gAccum < (gWasMoving ? 0.033 : 0.09)) return;
     gAccum = 0.0;
     if (gInTick) return;            /* إعادة دخول متداخلة — امنع التجميد */
     gInTick = YES;
+    double tickStart = now;
 
     VisualCueLike *vc = gVC;
     NAConfig *cfg = [NAConfig shared];
@@ -993,6 +1013,7 @@ static void NATickThrottled(double dt)
                 double speed, r, g, b;
 
                 if (!balls[i].on_table) continue;
+                if ((NANow() - tickStart) > 0.006) break;   /* ميزانية 6ms لهذا التحديث */
                 speed = sqrt(balls[i].vel.x * balls[i].vel.x + balls[i].vel.y * balls[i].vel.y);
                 if (speed <= 0.5) continue;
 
@@ -1107,6 +1128,7 @@ static void NATickThrottled(double dt)
     }
 
     [ov endFrame];
+    gDbgTickMs = (NANow() - tickStart) * 1000.0;
     gInTick = NO;
 }
 
