@@ -12,6 +12,34 @@
 @property (nonatomic, strong) UIWindow *hostWindow;
 @end
 
+/* نافذة شفافة تماماً للمس: لا تمتص أي ضغطة وتبقى خلف أحداث اللعبة */
+@interface NAOverlayWindow : UIWindow
+@end
+
+@implementation NAOverlayWindow
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event
+{
+    (void)point; (void)event;
+    return nil;
+}
+@end
+
+/* المتحكم الجذر يجبر الأفقي فقط حتى لا تنقلب اللعبة طولياً */
+@interface NAOverlayRootVC : UIViewController
+@end
+
+@implementation NAOverlayRootVC
+- (BOOL)shouldAutorotate { return YES; }
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations
+{
+    return UIInterfaceOrientationMaskLandscape;
+}
+- (UIInterfaceOrientation)preferredInterfaceOrientationForPresentation
+{
+    return UIInterfaceOrientationLandscapeRight;
+}
+@end
+
 @implementation NAOverlay
 
 + (instancetype)shared
@@ -57,14 +85,14 @@
             if ([s isKindOfClass:[UIWindowScene class]]) { scene = (UIWindowScene *)s; break; }
         }
     }
-    w = scene ? [[UIWindow alloc] initWithWindowScene:scene]
-              : [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
+    w = scene ? [[NAOverlayWindow alloc] initWithWindowScene:scene]
+              : [[NAOverlayWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
     if (!w) return;
 
     w.windowLevel = UIWindowLevelStatusBar + 1.0;
     w.backgroundColor = [UIColor clearColor];
     {
-        UIViewController *root = [[UIViewController alloc] init];
+        UIViewController *root = [[NAOverlayRootVC alloc] init];
         root.view = self;
         w.rootViewController = root;
     }
