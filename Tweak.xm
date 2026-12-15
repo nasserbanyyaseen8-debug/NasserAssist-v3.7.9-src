@@ -11,8 +11,8 @@
 #import <objc/runtime.h>
 #import <math.h>
 #import <QuartzCore/QuartzCore.h>
-#import <mach/mach.h>
-#import <mach/vm_region.h>
+#import <sys/mman.h>
+#import <unistd.h>
 
 #import "NAssistConfig.h"
 #import "NAOverlay.h"
@@ -130,24 +130,18 @@ static int      gTargetPocket = -1;
 static inline BOOL NAMemReadable(const void *addr, size_t len)
 {
     if (!addr) return NO;
-    vm_address_t region = (vm_address_t)addr;
-    vm_size_t region_size = 0;
-    vm_region_basic_info_data_t info;
-    mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT;
-    mach_port_t object_name = MACH_PORT_NULL;
-    kern_return_t kr = vm_region(mach_task_self(), &region, &region_size,
-                                  VM_REGION_BASIC_INFO,
-                                  (vm_region_info_t)&info, &count, &object_name);
-    if (object_name != MACH_PORT_NULL) {
-        mach_port_deallocate(mach_task_self(), object_name);
+    /* iOS SDK لا يصدّر mach_vm_region ولا vm_region — نستخدم mincore من libc */
+    long ps = sysconf(_SC_PAGESIZE);
+    uintptr_t page = (ps > 0) ? (uintptr_t)ps : 4096;
+    if ((page & (page - 1)) != 0) page = 4096;   /* يجب أن تكون قوة من اثنين */
+    uintptr_t start = (uintptr_t)addr & ~(page - 1);
+    uintptr_t end = (uintptr_t)addr + len;
+    uintptr_t p;
+    for (p = start; p < end; p += page) {
+        char vec = 0;
+        if (mincore((void *)p, page, &vec) != 0) return NO;
     }
-    if (kr != KERN_SUCCESS) return NO;
-    if (!(info.protection & VM_PROT_READ)) return NO;
-    uintptr_t start = (uintptr_t)addr;
-    uintptr_t end = start + len;
-    uintptr_t rstart = (uintptr_t)region;
-    uintptr_t rend = rstart + (uintptr_t)region_size;
-    return (start >= rstart && end <= rend) ? YES : NO;
+    return YES;
 }
 
 static inline id NAObjAt(id obj, size_t off)
