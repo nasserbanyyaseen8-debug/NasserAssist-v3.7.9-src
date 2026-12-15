@@ -1,0 +1,816 @@
+//
+//  Tweak.xm — Nasser X Sari
+//  8 Ball Pool · Autoplay + Aim Assist + Gold Menu
+//  ------------------------------------------------------------
+//  يعتمد على Theos / Logos.  البناء:
+//      make package
+//  ------------------------------------------------------------
+
+#import <UIKit/UIKit.h>
+#import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+#import <math.h>
+#import <QuartzCore/QuartzCore.h>
+
+#import "NAssistConfig.h"
+#import "NAOverlay.h"
+#import "NAMenu.h"
+#include "NAssistEngine.h"
+
+/* =====================================================================
+ *  1) خريطة الذاكرة (offset = raw & 0x0FFFFFFF)
+ * ===================================================================== */
+
+#define GM_TABLE             0x430
+#define GM_VISUAL_CUE        0x500
+#define GM_SHOT_ID           0x684
+#define GM_AIM_QUEUE         0x698
+
+#define T_BALLS              0x498
+#define T_BALLS_POTTED       0x4A0
+#define T_BOUNDS             0x5D0
+#define T_POCKETS            0x798
+
+#define B_PHYS               0x020
+#define B_CLASSIFICATION     0x0A8
+#define B_STATE              0x0AC
+#define B_NUMBER             0x0B0
+
+#define VC_TABLE             0x3E0
+#define VC_POWER             0x3F0
+#define VC_ENABLED           0x3FF
+#define VC_AIM_ENABLED       0x405
+
+#define PHYS_POS_X           0x00
+#define PHYS_POS_Y           0x08
+#define PHYS_VEL_X           0x10
+#define PHYS_VEL_Y           0x18
+#define PHYS_RADIUS          0x20
+
+typedef struct { double v; } MCNumber;
+
+/* =====================================================================
+ *  2) واجهات اللعبة (نستخدم أسماء بديلة لتجنّب التعارض)
+ * ===================================================================== */
+
+@interface PoolBallLike : NSObject
+- (BOOL)onTable;
+- (BOOL)isMoving;
+- (double)renderedDiameter;
+@end
+
+@interface PoolTableLike : NSObject
+- (NSArray *)balls;
+- (id)getCueBall;
+- (id)getObjectBall;
+- (CGPoint)getPositionForPocket:(unsigned long long)index;
+@end
+
+@interface VisualCueLike : NSObject
+- (MCNumber)getAngleFromPoint:(CGPoint)point;
+- (MCNumber)aimAngle;
+- (void)setAimAngle:(MCNumber)angle;
+- (void)setPower:(MCNumber)power;
+- (MCNumber)power;
+- (BOOL)enabled;
+- (BOOL)aimEnabled;
+- (void)setInputStart:(BOOL)v;
+- (void)setInputActive:(BOOL)v;
+- (void)touchesEnded:(NSSet *)touches;
+- (void)simulateDragWithDistance:(MCNumber)distance;
+- (CGPoint)convertDeviceToTableCoordinates:(CGPoint)p;
+- (void)lockAim;
+- (void)unlockAim;
+@end
+
+@interface GameManagerLike : NSObject
+- (BOOL)isWaitingForPlayerShot;
+- (void)addAngleAimEventToQueue:(MCNumber)angle;
+- (void)addPowerAimEventToQueue:(MCNumber)power;
+- (void)flushAimEvents;
+- (void)clearAimEvents;
+@end
+
+/* =====================================================================
+ *  3) حالة عامة
+ * ===================================================================== */
+
+static __unsafe_unretained GameManagerLike *gGM = nil;
+static __unsafe_unretained VisualCueLike    *gVC = nil;
+
+typedef NS_ENUM(NSInteger, NAState) {
+    NAStateIdle = 0,
+    NAStateArm,        /* حل جاهز، ننتظر لحظة قبل التطبيق */
+    NAStateRelease,    /* تم توجيه التصويب، ننتظر لحظة قبل الإطلاق */
+    NAStateCooling     /* أُطلقت الضربة، ننتظر انتهاء الرمية */
+};
+
+static NAState  gState        = NAStateIdle;
+static double   gNextActionAt = 0.0;
+static na_shot  gCurrentShot;
+static BOOL     gHasShot      = NO;
+static int      gFireRetries  = 0;
+static uint32_t gLastShotId   = 0;
+static double   gDecel        = 0.0;
+static double   gPrevCueSpeed = 0.0;
+static double   gPrevTick     = 0.0;
+static double   gAccum        = 0.0;
+
+static int      gFlashColor[NA_MAX_POCKETS];
+static double   gFlashTime[NA_MAX_POCKETS];
+static int      gTargetBall   = -1;
+static int      gTargetPocket = -1;
+
+/* =====================================================================
+ *  4) قراءة الذاكرة
+ * ===================================================================== */
+
+static inline id NAObjAt(id obj, size_t off)
+{
+    void *base = (__bridge void *)obj;
+    void *v = *(void **)((char *)base + off);
+    return (__bridge id)v;
+}
+
+static inline double NADblAt(void *base, size_t off)
+{
+    double v = 0.0;
+    memcpy(&v, (char *)base + off, sizeof(double));
+    return v;
+}
+
+static inline int32_t NAS32At(void *base, size_t off)
+{
+    int32_t v = 0;
+    memcpy(&v, (char *)base + off, sizeof(int32_t));
+    return v;
+}
+
+static inline uint32_t NAU32At(void *base, size_t off)
+{
+    uint32_t v = 0;
+    memcpy(&v, (char *)base + off, sizeof(uint32_t));
+    return v;
+}
+
+/* =====================================================================
+ *  5) تحويل إحداثيات الطاولة ↔ الشاشة
+ * ===================================================================== */
+
+typedef struct {
+    double a, b, c, d;     /* معكوس المصفوفة */
+    double ox, oy;         /* نقطة الأصل */
+    double scale;          /* نقاط الشاشة لكل وحدة طاولة */
+    int    valid;
+} NAProj;
+
+static NAProj gProj;
+static double gProjAt = 0.0;
+
+static NAProj NAMakeProj(VisualCueLike *vc)
+{
+    NAProj p;
+    memset(&p, 0, sizeof(p));
+    if (!vc) return p;
+
+    @try {
+        CGPoint t0 = [vc convertDeviceToTableCoordinates:CGPointMake(0.0, 0.0)];
+        CGPoint t1 = [vc convertDeviceToTableCoordinates:CGPointMake(100.0, 0.0)];
+        CGPoint t2 = [vc convertDeviceToTableCoordinates:CGPointMake(0.0, 100.0)];
+
+        double m00 = (t1.x - t0.x) / 100.0;
+        double m01 = (t2.x - t0.x) / 100.0;
+        double m10 = (t1.y - t0.y) / 100.0;
+        double m11 = (t2.y - t0.y) / 100.0;
+        double det = m00 * m11 - m01 * m10;
+
+        if (fabs(det) < 1e-12) return p;
+
+        p.a =  m11 / det;
+        p.b = -m01 / det;
+        p.c = -m10 / det;
+        p.d =  m00 / det;
+        p.ox = t0.x;
+        p.oy = t0.y;
+        p.scale = sqrt(fabs(p.a * p.d - p.b * p.c));
+        p.valid = (p.scale > 1e-9 && isfinite(p.scale)) ? 1 : 0;
+    } @catch (__unused NSException *e) {
+        p.valid = 0;
+    }
+    return p;
+}
+
+static CGPoint NAProject(const NAProj *p, na_vec w)
+{
+    double dx = w.x - p->ox;
+    double dy = w.y - p->oy;
+    double x = p->a * dx + p->b * dy;
+    double y = p->c * dx + p->d * dy;
+    if (!isfinite(x) || !isfinite(y)) return CGPointMake(-9999.0, -9999.0);
+    return CGPointMake(x, y);
+}
+
+/* =====================================================================
+ *  6) جمع بيانات الطاولة
+ * ===================================================================== */
+
+static BOOL NACollect(PoolTableLike *table,
+                      na_ball *balls, int cap, int *out_n,
+                      na_ball *cue, na_table *t)
+{
+    NSArray *arr;
+    id cueObj;
+    int n = 0, count = 0, i;
+
+    if (!table || !balls || !cue || !t) return NO;
+
+    memset(t, 0, sizeof(*t));
+
+    @try {
+        arr = [table balls];
+        cueObj = [table getCueBall];
+    } @catch (__unused NSException *e) {
+        return NO;
+    }
+    if (!arr || !cueObj) return NO;
+
+    count = (int)[arr count];
+    if (count <= 0) return NO;
+
+    for (i = 0; i < count && n < cap; i++) {
+        PoolBallLike *b = (PoolBallLike *)[arr objectAtIndex:i];
+        void *base = (__bridge void *)b;
+        if (!base) continue;
+
+        memset(&balls[n], 0, sizeof(na_ball));
+        balls[n].number         = (int)NAU32At(base, B_NUMBER);
+        balls[n].classification = NAS32At(base, B_CLASSIFICATION);
+        balls[n].on_table       = 1;
+        balls[n].pos.x          = NADblAt(base, B_PHYS + PHYS_POS_X);
+        balls[n].pos.y          = NADblAt(base, B_PHYS + PHYS_POS_Y);
+        balls[n].vel.x          = NADblAt(base, B_PHYS + PHYS_VEL_X);
+        balls[n].vel.y          = NADblAt(base, B_PHYS + PHYS_VEL_Y);
+        balls[n].radius         = NADblAt(base, B_PHYS + PHYS_RADIUS);
+
+        @try {
+            if (![b onTable]) balls[n].on_table = 0;
+        } @catch (__unused NSException *e) { }
+
+        if (balls[n].radius <= 0.0 || balls[n].radius > 1e6) balls[n].radius = 1.0;
+        if (!isfinite(balls[n].pos.x) || !isfinite(balls[n].pos.y)) continue;
+        n++;
+    }
+
+    if (n <= 0) return NO;
+
+    /* الكرة البيضاء */
+    {
+        void *base = (__bridge void *)cueObj;
+        memset(cue, 0, sizeof(*cue));
+        cue->number  = 0;
+        cue->on_table = 1;
+        cue->pos.x   = NADblAt(base, B_PHYS + PHYS_POS_X);
+        cue->pos.y   = NADblAt(base, B_PHYS + PHYS_POS_Y);
+        cue->vel.x   = NADblAt(base, B_PHYS + PHYS_VEL_X);
+        cue->vel.y   = NADblAt(base, B_PHYS + PHYS_VEL_Y);
+        cue->radius  = NADblAt(base, B_PHYS + PHYS_RADIUS);
+        if (cue->radius <= 0.0 || cue->radius > 1e6) cue->radius = balls[0].radius;
+        if (!isfinite(cue->pos.x) || !isfinite(cue->pos.y)) return NO;
+    }
+
+    /* حدود الطاولة (MCRect: 4 doubles) */
+    {
+        void *base = (__bridge void *)table;
+        double ox = NADblAt(base, T_BOUNDS + 0x00);
+        double oy = NADblAt(base, T_BOUNDS + 0x08);
+        double w  = NADblAt(base, T_BOUNDS + 0x10);
+        double h  = NADblAt(base, T_BOUNDS + 0x18);
+        if (isfinite(ox) && isfinite(oy) && isfinite(w) && isfinite(h) && w > 0 && h > 0) {
+            t->min = na_v(ox, oy);
+            t->max = na_v(ox + w, oy + h);
+        } else {
+            /* احتياطي: من مواقع الكرات */
+            double minx = 1e18, miny = 1e18, maxx = -1e18, maxy = -1e18;
+            int k;
+            for (k = 0; k < n; k++) {
+                minx = fmin(minx, balls[k].pos.x); maxx = fmax(maxx, balls[k].pos.x);
+                miny = fmin(miny, balls[k].pos.y); maxy = fmax(maxy, balls[k].pos.y);
+            }
+            t->min = na_v(minx - 100.0, miny - 100.0);
+            t->max = na_v(maxx + 100.0, maxy + 100.0);
+        }
+    }
+
+    /* الجيوب الستة */
+    t->pocket_count = 0;
+    for (i = 0; i < 6; i++) {
+        @try {
+            CGPoint pp = [table getPositionForPocket:(unsigned long long)i];
+            if (!isfinite(pp.x) || !isfinite(pp.y)) continue;
+            if (fabs(pp.x) > 1e7 || fabs(pp.y) > 1e7) continue;
+            t->pockets[t->pocket_count].x = pp.x;
+            t->pockets[t->pocket_count].y = pp.y;
+            t->pocket_count++;
+        } @catch (__unused NSException *e) { }
+    }
+    t->pocket_radius = cue->radius * 2.15;
+
+    *out_n = n;
+    return (t->pocket_count > 0);
+}
+
+/* =====================================================================
+ *  7) تقدير التباطؤ تلقائياً (من حركة الكرة البيضاء)
+ * ===================================================================== */
+
+static void NAUpdateDecel(const na_ball *cue, const na_table *t, double dt)
+{
+    double speed = sqrt(cue->vel.x * cue->vel.x + cue->vel.y * cue->vel.y);
+    double diag = na_dist(t->min, t->max);
+    double fallback = (diag > 1.0) ? diag * 1.15 : 1000.0;
+
+    if (gDecel <= 0.0) gDecel = fallback;
+
+    if (dt > 0.0 && gPrevCueSpeed > speed && speed > 1.0 && gPrevCueSpeed > 1.0) {
+        double a = na_estimate_decel(gPrevCueSpeed, speed, dt, gDecel);
+        if (a > 0.0 && a < 1e7) {
+            gDecel = gDecel * 0.85 + a * 0.15;   /* تنعيم */
+        }
+    }
+    gPrevCueSpeed = speed;
+    if (!isfinite(gDecel) || gDecel <= 0.0) gDecel = fallback;
+}
+
+/* =====================================================================
+ *  8) هل الدور دورنا؟
+ * ===================================================================== */
+
+static BOOL NAIsMyTurn(VisualCueLike *vc)
+{
+    /* إن عرفنا مدير اللعبة نعتمد عليه فقط — وإلا قد نضرب في دور الخصم */
+    if (gGM) {
+        @try { return [gGM isWaitingForPlayerShot] ? YES : NO; }
+        @catch (__unused NSException *e) { return NO; }
+    }
+    @try { return [vc enabled] ? YES : NO; }
+    @catch (__unused NSException *e) { return NO; }
+}
+
+static BOOL NAAnythingMoving(const na_ball *balls, int n, const na_ball *cue)
+{
+    int i;
+    for (i = 0; i < n; i++) {
+        if (!balls[i].on_table) continue;
+        if (fabs(balls[i].vel.x) > 0.5 || fabs(balls[i].vel.y) > 0.5) return YES;
+    }
+    if (fabs(cue->vel.x) > 0.5 || fabs(cue->vel.y) > 0.5) return YES;
+    return NO;
+}
+
+/* =====================================================================
+ *  9) مجموعة اللاعب (صلبة/مخططة)
+ * ===================================================================== */
+
+static int NADetectGroup(const na_ball *balls, int n)
+{
+    int solids = 0, stripes = 0, i;
+    for (i = 0; i < n; i++) {
+        if (!balls[i].on_table || balls[i].number <= 0) continue;
+        if (balls[i].classification == 1) solids++;
+        else if (balls[i].classification == 2) stripes++;
+    }
+    (void)solids; (void)stripes;
+    return 0;   /* 0 = لا تقييد */
+}
+
+/* =====================================================================
+ *  10) تطبيق التصويب وإطلاق الضربة
+ * ===================================================================== */
+
+static na_params NAMakeParams(void)
+{
+    NAConfig *cfg = [NAConfig shared];
+    na_params p;
+    memset(&p, 0, sizeof(p));
+    p.rail_restitution = 0.72;
+    p.cushion_width    = 18.0;
+    p.max_cut_deg      = (cfg.mode == NAModeSafe) ? 64.0 : 82.0;
+    p.allow_bank       = cfg.bankShots ? 1 : 0;
+    p.allow_thin       = cfg.edgeShot ? 1 : 0;
+    p.max_bank_rails   = cfg.bankShots ? 1 : 0;
+    p.power_gain       = 1.0;
+    return p;
+}
+
+static BOOL NAApplyAim(VisualCueLike *vc, const na_shot *s, double power)
+{
+    BOOL ok = NO;
+    @try {
+        CGPoint ghost = CGPointMake(s->ghost.x, s->ghost.y);
+        MCNumber ang = [vc getAngleFromPoint:ghost];
+        MCNumber pw;
+        pw.v = power;
+
+        [vc setAimAngle:ang];
+        [vc setPower:pw];
+
+        if (gGM) {
+            @try {
+                [gGM clearAimEvents];
+                [gGM addAngleAimEventToQueue:ang];
+                [gGM addPowerAimEventToQueue:pw];
+            } @catch (__unused NSException *e) { }
+        }
+        ok = YES;
+    } @catch (__unused NSException *e) {
+        ok = NO;
+    }
+    return ok;
+}
+
+/*
+ * محاولة إطلاق الضربة — لكل محاولة مسار مختلف:
+ *   0 : simulateDragWithDistance  (الأنسب: يحاكي سحب العصا كاملاً)
+ *   1 : touchesEnded              (مسار اللمس الأصلي)
+ *   2 : الاثنان معاً
+ */
+static BOOL NAReleaseShot(VisualCueLike *vc, int attempt)
+{
+    BOOL ok = NO;
+
+    if (attempt == 0 || attempt == 2) {
+        @try {
+            [vc simulateDragWithDistance:(MCNumber){ 138.0 }];
+            ok = YES;
+        } @catch (__unused NSException *e) {
+            ok = NO;
+        }
+        if (attempt == 0) return ok;
+    }
+
+    @try {
+        [vc setInputStart:YES];
+        [vc setInputActive:YES];
+        [vc touchesEnded:[NSSet set]];
+        ok = YES;
+    } @catch (__unused NSException *e) {
+        ok = NO;
+    }
+    return ok;
+}
+
+/* =====================================================================
+ *  11) آلة الحالة
+ * ===================================================================== */
+
+static double NANow(void)
+{
+    return (double)CACurrentMediaTime();
+}
+
+static void NAArm(VisualCueLike *vc, GameManagerLike *gm,
+                  const na_ball *balls, int n, const na_ball *cue, const na_table *t)
+{
+    NAConfig *cfg = [NAConfig shared];
+    (void)gm;
+    na_params p = NAMakeParams();
+    na_shot s;
+    int mode = (int)cfg.mode;
+    int group = NADetectGroup(balls, n);
+
+    if (!na_solve(cue, balls, n, t, &p, mode, group, &s)) return;
+    if (!s.valid) return;
+
+    /* وضع المحاكاة: ارتجاف بشري بسيط */
+    if (mode == NAModeHuman) {
+        unsigned int seed = (unsigned int)(NANow() * 1000.0) ^ (unsigned int)(s.target * 2654435761u);
+        na_apply_human_jitter(&s, &seed);
+    }
+
+    gCurrentShot = s;
+    gHasShot = YES;
+    gState = NAStateArm;
+    gFireRetries = 0;
+    gNextActionAt = NANow() + MAX(0.08, cfg.aimDelay);
+}
+
+static void NATickThrottled(double dt)
+{
+    double now = NANow();
+    if (dt <= 0.0 || dt > 2.0) dt = 0.016;
+    gAccum += dt;
+    if (gAccum < 0.09) return;      /* ~11 هرتز */
+    gAccum = 0.0;
+
+    VisualCueLike *vc = gVC;
+    NAConfig *cfg = [NAConfig shared];
+
+    if (!vc || !cfg.enabled) {
+        [[NAOverlay shared] beginFrame];
+        [[NAOverlay shared] endFrame];
+        return;
+    }
+
+    PoolTableLike *table = NAObjAt(vc, VC_TABLE);
+    if (!table) return;
+
+    na_ball balls[NA_MAX_BALLS];
+    na_ball cue;
+    na_table t;
+    int n = 0;
+
+    if (!NACollect(table, balls, NA_MAX_BALLS, &n, &cue, &t)) {
+        [[NAOverlay shared] beginFrame];
+        [[NAOverlay shared] endFrame];
+        return;
+    }
+
+    NAUpdateDecel(&cue, &t, dt);
+
+    /* ---------------- الأوتو بلاي ---------------- */
+    if (cfg.autoPlay) {
+        BOOL moving = NAAnythingMoving(balls, n, &cue);
+
+        switch (gState) {
+            case NAStateIdle:
+                if (!moving && NAIsMyTurn(vc)) {
+                    NAArm(vc, gGM, balls, n, &cue, &t);
+                }
+                break;
+
+            case NAStateArm:
+                if (now >= gNextActionAt) {
+                    if (NAApplyAim(vc, &gCurrentShot, gCurrentShot.power * cfg.powerScale)) {
+                        gState = NAStateRelease;
+                        gNextActionAt = now + 0.18;
+                    } else {
+                        gState = NAStateIdle;
+                    }
+                }
+                break;
+
+            case NAStateRelease: {
+                if (now < gNextActionAt) break;
+                uint32_t before = 0;
+                if (gGM) {
+                    void *gb = (__bridge void *)gGM;
+                    before = NAU32At(gb, GM_SHOT_ID);
+                }
+                NAReleaseShot(vc, gFireRetries);
+
+                if (gGM) {
+                    void *gb = (__bridge void *)gGM;
+                    gLastShotId = NAU32At(gb, GM_SHOT_ID);
+                    @try { [gGM flushAimEvents]; } @catch (__unused NSException *e) { }
+
+                    if (gLastShotId == before) {
+                        if (gFireRetries < 2) {
+                            gFireRetries++;
+                            gState = NAStateArm;
+                            gNextActionAt = now + 0.30;
+                        } else {
+                            /* لم تُطلق — نعود ونحاول رمية جديدة لاحقاً */
+                            gFireRetries = 0;
+                            gState = NAStateIdle;
+                        }
+                        break;
+                    }
+                }
+
+                /* تسجيل هدف الإضاءة */
+                gTargetBall = gCurrentShot.target;
+                gTargetPocket = gCurrentShot.pocket;
+
+                gState = NAStateCooling;
+                gNextActionAt = now + 1.2;
+                break;
+            }
+
+            case NAStateCooling:
+                if (now >= gNextActionAt && !moving) {
+                    /* ما دخل؟ نتحقق: هل الهدف اختفى من الطاولة */
+                    int i, stillThere = 0;
+                    for (i = 0; i < n; i++) {
+                        if (balls[i].number == gTargetBall && balls[i].on_table) stillThere = 1;
+                    }
+                    if (gTargetPocket >= 0 && gTargetPocket < NA_MAX_POCKETS) {
+                        gFlashColor[gTargetPocket] = stillThere ? 2 : 1;
+                        gFlashTime[gTargetPocket] = now;
+                    }
+                    gState = NAStateIdle;
+                }
+                break;
+        }
+    } else {
+        gState = NAStateIdle;
+    }
+
+    /* ---------------- الرسم ---------------- */
+    if (now - gProjAt > 0.8 || !gProj.valid) {
+        gProj = NAMakeProj(vc);
+        gProjAt = now;
+    }
+
+    NAOverlay *ov = [NAOverlay shared];
+    [ov beginFrame];
+
+    if (gProj.valid) {
+        CGPoint pts[NA_MAX_PATH];
+        int i, k;
+
+        /* خطوط توقع للكرات المتحركة */
+        if (cfg.aimLines) {
+            for (i = 0; i < n; i++) {
+                na_vec path[NA_MAX_PATH];
+                na_vec stop;
+                int rails = 0, count;
+                double speed, r, g, b;
+
+                if (!balls[i].on_table) continue;
+                speed = sqrt(balls[i].vel.x * balls[i].vel.x + balls[i].vel.y * balls[i].vel.y);
+                if (speed < 3.0) continue;
+
+                count = na_predict_path(balls[i].pos, balls[i].vel, &t, gDecel,
+                                        2, NA_MAX_PATH, path, &stop, &rails);
+                if (count < 2) continue;
+
+                for (k = 0; k < count; k++) pts[k] = NAProject(&gProj, path[k]);
+
+                na_ball_color(balls[i].number, &r, &g, &b);
+                [ov addPolyline:pts
+                          count:(NSUInteger)count
+                          color:[UIColor colorWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:0.85]
+                          width:2.4
+                         dashed:NO];
+
+                if (cfg.ghostBall) {
+                    CGPoint sc = NAProject(&gProj, stop);
+                    CGFloat rad = (CGFloat)(balls[i].radius * gProj.scale);
+                    [ov addCircle:sc
+                           radius:rad
+                            color:[UIColor colorWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:1.0]
+                            alpha:(CGFloat)cfg.ghostAlpha];
+                }
+            }
+        }
+
+        /* الكرة البيضاء: خط توقع من التصويب الحالي */
+        if (cfg.aimLines && gState == NAStateIdle) {
+            na_vec stop;
+            na_vec path[NA_MAX_PATH];
+            int count, k, rails = 0;
+            double speed = 0.0;
+
+            @try { speed = [vc power].v; } @catch (__unused NSException *e) { speed = 0.0; }
+            if (speed < 0.01) speed = 0.5;
+
+            {
+                double diag = na_dist(t.min, t.max);
+                double v = diag * 1.05 * speed * cfg.predictPower;
+                na_vec dir = cue.vel;
+                if (na_len(dir) < 0.1) {
+                    /* الاتجاه الحقيقي للعصا غير متاح هنا؛ نستعمل اتجاه الضربة الحالية إن وُجد */
+                    if (gHasShot && gCurrentShot.valid) dir = gCurrentShot.aim_dir;
+                    else dir = na_v(1, 0);
+                }
+                count = na_predict_path(cue.pos, na_scale(na_norm(dir), v), &t, gDecel,
+                                        2, NA_MAX_PATH, path, &stop, &rails);
+                if (count >= 2) {
+                    for (k = 0; k < count; k++) pts[k] = NAProject(&gProj, path[k]);
+                    [ov addPolyline:pts count:(NSUInteger)count
+                              color:NAGoldWithAlpha(0.80) width:2.0 dashed:YES];
+                    if (cfg.ghostBall) {
+                        CGPoint sc = NAProject(&gProj, stop);
+                        [ov addRing:sc radius:(CGFloat)(cue.radius * gProj.scale)
+                              color:NAGoldWithAlpha(0.9) width:2.0 glow:YES];
+                    }
+                }
+            }
+        }
+
+        /* خط التصويب نحو الكرة الوهمية */
+        if (cfg.aimLines && gHasShot && gCurrentShot.valid) {
+            CGPoint a = NAProject(&gProj, cue.pos);
+            CGPoint b = NAProject(&gProj, gCurrentShot.ghost);
+            CGPoint line[2];
+            line[0] = a; line[1] = b;
+            [ov addPolyline:line count:2 color:NAGoldBright() width:2.2 dashed:NO];
+        }
+
+        /* حلقات الجيوب */
+        if (cfg.pocketLights) {
+            for (i = 0; i < t.pocket_count && i < NA_MAX_POCKETS; i++) {
+                CGPoint pc = NAProject(&gProj, t.pockets[i]);
+                CGFloat rad = (CGFloat)(t.pocket_radius * gProj.scale);
+                double age = now - gFlashTime[i];
+
+                if (gFlashColor[i] != 0 && age >= 0.0 && age < 1.8) {
+                    UIColor *c = (gFlashColor[i] == 1)
+                        ? [UIColor colorWithRed:0.15 green:0.95 blue:0.45 alpha:1.0]
+                        : [UIColor colorWithRed:1.0 green:0.22 blue:0.22 alpha:1.0];
+                    [ov addRing:pc radius:rad color:c width:3.5 glow:YES];
+                } else {
+                    [ov addRing:pc radius:rad color:NAGoldWithAlpha(0.18) width:1.2 glow:NO];
+                }
+            }
+        }
+    }
+
+    [ov endFrame];
+}
+
+/* =====================================================================
+ *  12) الهوكات
+ * ===================================================================== */
+
+%hook VisualCue
+
+- (void)update:(double)dt
+{
+    gVC = (VisualCueLike *)self;
+    %orig;
+    NATickThrottled(dt);
+}
+
+%end
+
+%hook GameManager
+
+- (BOOL)isWaitingForPlayerShot
+{
+    gGM = (GameManagerLike *)self;
+    return %orig;
+}
+
+- (void)enterStatePlayerTurn
+{
+    gGM = (GameManagerLike *)self;
+    gState = NAStateIdle;
+    %orig;
+}
+
+- (void)showPlayerInputs
+{
+    gGM = (GameManagerLike *)self;
+    %orig;
+}
+
+- (void)addAngleAimEventToQueue:(MCNumber)angle
+{
+    gGM = (GameManagerLike *)self;
+    %orig;
+}
+
+%end
+
+%hook Table
+
+- (void)createBalls
+{
+    %orig;
+    gState = NAStateIdle;
+    gHasShot = NO;
+}
+
+%end
+
+/* =====================================================================
+ *  13) الإقلاع
+ * ===================================================================== */
+
+static void NAInstallUI(void)
+{
+    @autoreleasepool {
+        UIWindow *win = nil;
+        UIApplication *app = [UIApplication sharedApplication];
+        if ([app respondsToSelector:@selector(keyWindow)]) {
+            win = [app performSelector:@selector(keyWindow)];
+        }
+        if (!win) {
+            for (UIWindow *w in [app windows]) {
+                if (w.isKeyWindow) { win = w; break; }
+            }
+        }
+        if (!win) return;
+
+        [[NAOverlay shared] attachToWindow:win];
+        [[NAMenuController shared] install];
+    }
+}
+
+%ctor
+{
+    @autoreleasepool {
+        [NAConfig shared];
+        NSLog(@"[NasserXSari] loaded — engine ready");
+
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{
+            NAInstallUI();
+        });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6.0 * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{
+            NAInstallUI();
+        });
+    }
+}

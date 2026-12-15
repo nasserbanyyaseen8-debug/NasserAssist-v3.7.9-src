@@ -1,0 +1,9 @@
+Package: com.nasserxsari.assist
+Name: Nasser X Sari
+Version: 3.7.9
+Architecture: iphoneos-arm
+Description: 8 Ball Pool — autoplay (3 modes) + aim assist + gold control panel
+Maintainer: Nasser X Sari
+Author: Nasser X Sari
+Section: Tweaks
+Depends: mobilesubstrate
