@@ -163,14 +163,16 @@
 {
     if (!pts || count < 2) return;
 
-    UIBezierPath *path = [UIBezierPath bezierPath];
-    [path moveToPoint:pts[0]];
-    for (NSUInteger i = 1; i < count; i++) {
-        [path addLineToPoint:pts[i]];
+    CGMutablePathRef path = CGPathCreateMutable();
+    NSUInteger qi;
+    CGPathMoveToPoint(path, NULL, pts[0].x, pts[0].y);
+    for (qi = 1; qi < count; qi++) {
+        CGPathAddLineToPoint(path, NULL, pts[qi].x, pts[qi].y);
     }
 
     CAShapeLayer *l = [self layerAtCursor];
-    l.path = path.CGPath;
+    l.path = path;
+    CGPathRelease(path);
     l.strokeColor = color.CGColor;
     l.fillColor = [UIColor clearColor].CGColor;
     l.lineWidth = width;
@@ -187,12 +189,15 @@
             color:(UIColor *)color
             alpha:(CGFloat)alpha
 {
+    CGMutablePathRef path;
+    CAShapeLayer *l;
     if (radius <= 0.5) return;
-    CGRect r = CGRectMake(center.x - radius, center.y - radius, radius * 2.0, radius * 2.0);
-    UIBezierPath *path = [UIBezierPath bezierPathWithOvalInRect:r];
+    path = CGPathCreateMutable();
+    CGPathAddEllipseInRect(path, NULL, CGRectMake(center.x - radius, center.y - radius, radius * 2.0, radius * 2.0));
 
-    CAShapeLayer *l = [self layerAtCursor];
-    l.path = path.CGPath;
+    l = [self layerAtCursor];
+    l.path = path;
+    CGPathRelease(path);
     l.fillColor = color.CGColor;
     l.strokeColor = color.CGColor;
     l.lineWidth = 1.0;
@@ -208,10 +213,12 @@
 {
     if (radius <= 0.5) return;
     CGRect r = CGRectMake(center.x - radius, center.y - radius, radius * 2.0, radius * 2.0);
-    UIBezierPath *path = [UIBezierPath bezierPathWithOvalInRect:r];
+    CGMutablePathRef path = CGPathCreateMutable();
+    CGPathAddEllipseInRect(path, NULL, r);
 
     CAShapeLayer *l = [self layerAtCursor];
-    l.path = path.CGPath;
+    l.path = path;
+    CGPathRelease(path);
     l.fillColor = [UIColor clearColor].CGColor;
     l.strokeColor = color.CGColor;
     l.lineWidth = width;
