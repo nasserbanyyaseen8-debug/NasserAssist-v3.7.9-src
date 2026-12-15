@@ -121,6 +121,8 @@ static double   gPrevCueSpeed = 0.0;
 static double   gPrevTick     = 0.0;
 static double   gAccum        = 0.0;
 static BOOL     gInTick       = NO;     /* حارس إعادة الدخول ضد التجميد */
+static BOOL     gWasMoving    = NO;     /* آخر حالة حركة (للتحديث السلس) */
+static double   gLastTickAt   = 0.0;
 static long     gLastSolveHash = 0;
 static double   gLastSolveAt   = 0.0;
 
@@ -798,7 +800,8 @@ static void NATickThrottled(double dt)
     gDbgTicks++;
     if (dt <= 0.0 || dt > 2.0) dt = 0.016;
     gAccum += dt;
-    if (gAccum < 0.09) return;      /* ~11 هرتز */
+    /* عند حركة الكرات: تحديث كل فريم تقريباً حتى "ينسحب" الخط بسلاسة مع الكرة */
+    if (gAccum < (gWasMoving ? 0.016 : 0.09)) return;
     gAccum = 0.0;
     if (gInTick) return;            /* إعادة دخول متداخلة — امنع التجميد */
     gInTick = YES;
@@ -833,7 +836,13 @@ static void NATickThrottled(double dt)
     gDbgStage = 4;
     gDbgBalls = n;
 
-    NAUpdateDecel(&cue, &t, dt);
+    gWasMoving = NAAnythingMoving(balls, n, &cue);
+    {
+        double elapsed = (gLastTickAt > 0.0) ? (now - gLastTickAt) : dt;
+        if (elapsed <= 0.0 || elapsed > 2.0) elapsed = dt;
+        gLastTickAt = now;
+        NAUpdateDecel(&cue, &t, elapsed);
+    }
 
     /* ---------------- الأوتو بلاي ---------------- */
     if (cfg.autoPlay) {
@@ -973,30 +982,42 @@ static void NATickThrottled(double dt)
         CGPoint pts[NA_MAX_PATH];
         int i, k;
 
-        /* خطوط توقع للكرات المتحركة */
+        /* خطوط الكرات المتحركة: محاكاة كاملة من موقعها وسرعتها الحاليين،
+         * فتبدأ من الكرة الآن وتنكمش تدريجياً حتى توقفها (سلوك الفيديو) */
         if (cfg.aimLines) {
             for (i = 0; i < n; i++) {
                 na_vec path[NA_MAX_PATH];
-                na_vec stop;
-                int rails = 0, count;
+                na_vec objPath2[NA_MAX_PATH];
+                na_vec stop, objStop2, ghost2;
+                int count = 0, hit2 = -1, oc2 = 0;
                 double speed, r, g, b;
 
                 if (!balls[i].on_table) continue;
                 speed = sqrt(balls[i].vel.x * balls[i].vel.x + balls[i].vel.y * balls[i].vel.y);
-                if (speed < 3.0) continue;
+                if (speed <= 0.5) continue;
 
-                count = na_predict_path(balls[i].pos, balls[i].vel, &t, gDecel,
-                                        2, NA_MAX_PATH, path, &stop, &rails);
+                NASimulateAim(balls[i].pos, na_norm(balls[i].vel), speed, balls[i].radius,
+                              balls, n, &t, gDecel,
+                              path, NA_MAX_PATH, &count, &stop,
+                              &hit2, &ghost2, objPath2, NA_MAX_PATH, &oc2, &objStop2);
                 if (count < 2) continue;
 
-                for (k = 0; k < count; k++) pts[k] = NAProject(&gProj, path[k]);
-
                 na_ball_color(balls[i].number, &r, &g, &b);
+                for (k = 0; k < count; k++) pts[k] = NAProject(&gProj, path[k]);
                 [ov addPolyline:pts
                           count:(NSUInteger)count
-                          color:[UIColor colorWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:0.85]
-                          width:2.4
+                          color:[UIColor colorWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:0.95]
+                          width:(balls[i].number == 0 ? 3.0 : 2.4)
                          dashed:NO];
+
+                if (hit2 >= 0 && oc2 >= 2 && hit2 < n) {
+                    double r3, g3, b3;
+                    na_ball_color(balls[hit2].number, &r3, &g3, &b3);
+                    for (k = 0; k < oc2; k++) pts[k] = NAProject(&gProj, objPath2[k]);
+                    [ov addPolyline:pts count:(NSUInteger)oc2
+                              color:[UIColor colorWithRed:(CGFloat)r3 green:(CGFloat)g3 blue:(CGFloat)b3 alpha:0.85]
+                              width:2.0 dashed:NO];
+                }
 
                 if (cfg.ghostBall) {
                     CGPoint sc = NAProject(&gProj, stop);
@@ -1030,7 +1051,8 @@ static void NATickThrottled(double dt)
                 if (cn >= 2) {
                     for (k2 = 0; k2 < cn; k2++) pts[k2] = NAProject(&gProj, cuePath[k2]);
                     [ov addPolyline:pts count:(NSUInteger)cn
-                              color:NAGoldWithAlpha(0.85) width:2.2 dashed:YES];
+                              color:[UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.95]
+                              width:3.0 dashed:NO];
                 }
                 if (hit >= 0 && hit < n) {
                     if (on2 >= 2) {
@@ -1044,13 +1066,14 @@ static void NATickThrottled(double dt)
                     if (cfg.ghostBall) {
                         CGPoint gs = NAProject(&gProj, ghostPt);
                         [ov addRing:gs radius:(CGFloat)(cue.radius * gProj.scale)
-                              color:NAGoldBright() width:2.2 glow:NO];
+                              color:[UIColor whiteColor] width:2.2 glow:NO];
                     }
                 }
                 if (cfg.ghostBall && cn >= 1) {
                     CGPoint ss = NAProject(&gProj, cueStop);
-                    [ov addRing:ss radius:(CGFloat)(cue.radius * gProj.scale)
-                          color:NAGoldWithAlpha(0.9) width:2.0 glow:NO];
+                    [ov addCircle:ss radius:(CGFloat)(cue.radius * gProj.scale)
+                            color:[UIColor whiteColor]
+                            alpha:0.95];
                 }
             }
         }
@@ -1077,7 +1100,7 @@ static void NATickThrottled(double dt)
                         : [UIColor colorWithRed:1.0 green:0.22 blue:0.22 alpha:1.0];
                     [ov addRing:pc radius:rad color:c width:3.5 glow:YES];
                 } else {
-                    [ov addRing:pc radius:rad color:NAGoldWithAlpha(0.18) width:1.2 glow:NO];
+                    [ov addRing:pc radius:rad color:[UIColor colorWithRed:0.15 green:0.95 blue:0.45 alpha:0.85] width:2.0 glow:NO];
                 }
             }
         }
