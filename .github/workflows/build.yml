@@ -1,0 +1,77 @@
+name: Build NasserAssist (macOS dylib)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          brew install ldid make dpkg
+        shell: bash
+
+      - name: Install Theos
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo git clone --recursive --depth=1 https://github.com/theos/theos.git /opt/theos
+          echo "THEOS=/opt/theos" >> "$GITHUB_ENV"
+
+      - name: Install iOS SDK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo mkdir -p "$THEOS/sdks"
+          # Fetch Theos SDKs bundle (includes iPhoneOS SDKs)
+          tmp="$(mktemp -d)"
+          git clone --depth=1 https://github.com/theos/sdks.git "$tmp/sdks"
+          sudo cp -R "$tmp/sdks/"* "$THEOS/sdks/"
+          echo "Installed SDKs:"
+          ls -la "$THEOS/sdks" || true
+
+      - name: Build dylib
+        shell: bash
+        run: |
+          set -euxo pipefail
+          export THEOS=/opt/theos
+          make clean || true
+          make -j"$(sysctl -n hw.ncpu)"
+          echo "=== Built dylib(s) ==="
+          find .theos/obj -name "*.dylib" -print
+
+      - name: Package .deb
+        shell: bash
+        run: |
+          set -euxo pipefail
+          export THEOS=/opt/theos
+          make package FINALPACKAGE=1 || make package
+          echo "=== Packages ==="
+          ls -la packages || true
+
+      - name: Collect artifacts
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p dist
+          # Copy all built dylibs
+          find .theos/obj -name "*.dylib" -exec cp -v {} dist/ \;
+          # Copy packages
+          if [ -d packages ]; then
+            cp -v packages/*.deb dist/ 2>/dev/null || true
+          fi
+          echo "=== dist ==="
+          ls -la dist
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NasserAssist-dylib-macos
+          path: dist/*
+          if-no-files-found: error
