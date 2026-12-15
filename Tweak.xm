@@ -12,7 +12,7 @@
 #import <math.h>
 #import <QuartzCore/QuartzCore.h>
 #import <mach/mach.h>
-#import <mach/mach_vm.h>
+#import <mach/vm_region.h>
 
 #import "NAssistConfig.h"
 #import "NAOverlay.h"
@@ -130,14 +130,17 @@ static int      gTargetPocket = -1;
 static inline BOOL NAMemReadable(const void *addr, size_t len)
 {
     if (!addr) return NO;
-    mach_vm_address_t region = (mach_vm_address_t)addr;
-    mach_vm_size_t region_size = 0;
-    vm_region_basic_info_data_64_t info;
-    mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+    vm_address_t region = (vm_address_t)addr;
+    vm_size_t region_size = 0;
+    vm_region_basic_info_data_t info;
+    mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT;
     mach_port_t object_name = MACH_PORT_NULL;
-    kern_return_t kr = mach_vm_region(mach_task_self(), &region, &region_size,
-                                      VM_REGION_BASIC_INFO_64,
-                                      (vm_region_info_t)&info, &count, &object_name);
+    kern_return_t kr = vm_region(mach_task_self(), &region, &region_size,
+                                  VM_REGION_BASIC_INFO,
+                                  (vm_region_info_t)&info, &count, &object_name);
+    if (object_name != MACH_PORT_NULL) {
+        mach_port_deallocate(mach_task_self(), object_name);
+    }
     if (kr != KERN_SUCCESS) return NO;
     if (!(info.protection & VM_PROT_READ)) return NO;
     uintptr_t start = (uintptr_t)addr;
