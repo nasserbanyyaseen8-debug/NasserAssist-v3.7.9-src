@@ -139,12 +139,12 @@ static int      gTargetPocket = -1;
  * ترجع فشلاً بدل EXC_BAD_ACCESS عند أي عنوان غير صالح. */
 static inline BOOL NAMemCopy(void *dst, const void *src, size_t len)
 {
-    mach_msg_type_number_t outLen = 0;
+    vm_size_t outLen = 0;
     kern_return_t kr;
     if (!dst || !src || len == 0) return NO;
     kr = vm_read_overwrite(mach_task_self(), (vm_address_t)src, (vm_size_t)len,
                             (vm_address_t)dst, &outLen);
-    return (kr == KERN_SUCCESS && outLen == (mach_msg_type_number_t)len) ? YES : NO;
+    return (kr == KERN_SUCCESS && outLen == (vm_size_t)len) ? YES : NO;
 }
 
 static inline id NAObjAt(id obj, size_t off)
