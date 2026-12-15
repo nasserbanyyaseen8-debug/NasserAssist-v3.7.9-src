@@ -50,6 +50,7 @@
 #define PHYS_RADIUS          0x20
 
 typedef struct { double v; } MCNumber;
+typedef struct { double x; double y; } MCNumberPoint;
 
 /* =====================================================================
  *  2) واجهات اللعبة (نستخدم أسماء بديلة لتجنّب التعارض)
@@ -59,6 +60,9 @@ typedef struct { double v; } MCNumber;
 - (BOOL)onTable;
 - (BOOL)isMoving;
 - (double)renderedDiameter;
+- (MCNumberPoint)position;
+- (MCNumberPoint)velocity;
+- (MCNumber)radius;
 @end
 
 @interface PoolTableLike : NSObject
@@ -154,10 +158,11 @@ static inline id NAObjAt(id obj, size_t off)
     return (__bridge id)v;
 }
 
+/* القراءات العددية داخل كائن مُتحقق من حجمه (NAObjBigEnough) آمنة:
+ * نكتفي بفحص mincore عند اتباع المؤشرات (NAObjAt) فقط. */
 static inline double NADblAt(void *base, size_t off)
 {
     double v = 0.0;
-    if (!NAMemReadable((char *)base + off, sizeof(double))) return 0.0;
     memcpy(&v, (char *)base + off, sizeof(double));
     return v;
 }
@@ -165,7 +170,6 @@ static inline double NADblAt(void *base, size_t off)
 static inline int32_t NAS32At(void *base, size_t off)
 {
     int32_t v = 0;
-    if (!NAMemReadable((char *)base + off, sizeof(int32_t))) return 0;
     memcpy(&v, (char *)base + off, sizeof(int32_t));
     return v;
 }
@@ -173,7 +177,6 @@ static inline int32_t NAS32At(void *base, size_t off)
 static inline uint32_t NAU32At(void *base, size_t off)
 {
     uint32_t v = 0;
-    if (!NAMemReadable((char *)base + off, sizeof(uint32_t))) return 0;
     memcpy(&v, (char *)base + off, sizeof(uint32_t));
     return v;
 }
@@ -191,6 +194,21 @@ typedef struct {
 
 static NAProj gProj;
 static double gProjAt = 0.0;
+
+/* حالة التشخيص المعروضة في القائمة (stage: 0=off 1=noVC 2=noTable 3=collectFail 4=ok) */
+static long   gDbgTicks = 0;
+static int    gDbgStage = 0;
+static int    gDbgBalls = 0;
+static double gDbgProjScale = 0.0;
+static double gDbgCueX = -1.0, gDbgCueY = -1.0;
+static double gDbgWinW = 0.0, gDbgWinH = 0.0;
+
+extern "C" NSString *NAGetDebugStatus(void)
+{
+    return [NSString stringWithFormat:@"ticks:%ld st:%d balls:%d proj:%d scale:%.3f cue:(%.0f,%.0f) win:(%.0fx%.0f)",
+            gDbgTicks, gDbgStage, gDbgBalls, gProj.valid,
+            gDbgProjScale, gDbgCueX, gDbgCueY, gDbgWinW, gDbgWinH];
+}
 
 static NAProj NAMakeProj(VisualCueLike *vc)
 {
@@ -288,6 +306,22 @@ static BOOL NACollect(PoolTableLike *table,
         balls[n].vel.y          = NADblAt(base, B_PHYS + PHYS_VEL_Y);
         balls[n].radius         = NADblAt(base, B_PHYS + PHYS_RADIUS);
 
+        /* أسلوب KAlert: الدوال الرسمية أولاً (position/velocity/radius)، والـ ivars احتياطياً أعلاه */
+        @try {
+            if ([b respondsToSelector:@selector(position)]) {
+                MCNumberPoint gp = [b position];
+                if (isfinite(gp.x) && isfinite(gp.y)) { balls[n].pos.x = gp.x; balls[n].pos.y = gp.y; }
+            }
+            if ([b respondsToSelector:@selector(velocity)]) {
+                MCNumberPoint gv = [b velocity];
+                if (isfinite(gv.x) && isfinite(gv.y)) { balls[n].vel.x = gv.x; balls[n].vel.y = gv.y; }
+            }
+            if ([b respondsToSelector:@selector(radius)]) {
+                MCNumber gr = [b radius];
+                if (isfinite(gr.v) && gr.v > 0.0) balls[n].radius = gr.v;
+            }
+        } @catch (__unused NSException *e) { }
+
         @try {
             if ([b respondsToSelector:@selector(onTable)] && ![b onTable]) balls[n].on_table = 0;
         } @catch (__unused NSException *e) { }
@@ -311,6 +345,21 @@ static BOOL NACollect(PoolTableLike *table,
         cue->vel.x   = NADblAt(base, B_PHYS + PHYS_VEL_X);
         cue->vel.y   = NADblAt(base, B_PHYS + PHYS_VEL_Y);
         cue->radius  = NADblAt(base, B_PHYS + PHYS_RADIUS);
+        @try {
+            PoolBallLike *cb = (PoolBallLike *)cueObj;
+            if ([cb respondsToSelector:@selector(position)]) {
+                MCNumberPoint gp = [cb position];
+                if (isfinite(gp.x) && isfinite(gp.y)) { cue->pos.x = gp.x; cue->pos.y = gp.y; }
+            }
+            if ([cb respondsToSelector:@selector(velocity)]) {
+                MCNumberPoint gv = [cb velocity];
+                if (isfinite(gv.x) && isfinite(gv.y)) { cue->vel.x = gv.x; cue->vel.y = gv.y; }
+            }
+            if ([cb respondsToSelector:@selector(radius)]) {
+                MCNumber gr = [cb radius];
+                if (isfinite(gr.v) && gr.v > 0.0) cue->radius = gr.v;
+            }
+        } @catch (__unused NSException *e) { }
         if (cue->radius <= 0.0 || cue->radius > 1e6) cue->radius = balls[0].radius;
         if (!isfinite(cue->pos.x) || !isfinite(cue->pos.y)) return NO;
     }
@@ -570,6 +619,7 @@ static void NAArm(VisualCueLike *vc, GameManagerLike *gm,
 static void NATickThrottled(double dt)
 {
     double now = NANow();
+    gDbgTicks++;
     if (dt <= 0.0 || dt > 2.0) dt = 0.016;
     gAccum += dt;
     if (gAccum < 0.09) return;      /* ~11 هرتز */
@@ -579,13 +629,14 @@ static void NATickThrottled(double dt)
     NAConfig *cfg = [NAConfig shared];
 
     if (!vc || !cfg.enabled) {
+        gDbgStage = vc ? 0 : 1;
         [[NAOverlay shared] beginFrame];
         [[NAOverlay shared] endFrame];
         return;
     }
 
     PoolTableLike *table = NAObjAt(vc, VC_TABLE);
-    if (!table) return;
+    if (!table) { gDbgStage = 2; return; }
 
     na_ball balls[NA_MAX_BALLS];
     na_ball cue;
@@ -593,10 +644,14 @@ static void NATickThrottled(double dt)
     int n = 0;
 
     if (!NACollect(table, balls, NA_MAX_BALLS, &n, &cue, &t)) {
+        gDbgStage = 3;
+        gDbgBalls = 0;
         [[NAOverlay shared] beginFrame];
         [[NAOverlay shared] endFrame];
         return;
     }
+    gDbgStage = 4;
+    gDbgBalls = n;
 
     NAUpdateDecel(&cue, &t, dt);
 
@@ -682,6 +737,14 @@ static void NATickThrottled(double dt)
     if (now - gProjAt > 0.8 || !gProj.valid) {
         gProj = NAMakeProj(vc);
         gProjAt = now;
+    }
+    gDbgProjScale = gProj.scale;
+    if (gProj.valid) {
+        CGPoint scp = NAProject(&gProj, cue.pos);
+        gDbgCueX = scp.x;
+        gDbgCueY = scp.y;
+        UIWindow *win = [NAOverlay shared].window;
+        if (win) { gDbgWinW = win.bounds.size.width; gDbgWinH = win.bounds.size.height; }
     }
 
     NAOverlay *ov = [NAOverlay shared];
