@@ -9,6 +9,7 @@
 @interface NAOverlay ()
 @property (nonatomic, strong) NSMutableArray *pool;
 @property (nonatomic, assign) NSUInteger cursor;
+@property (nonatomic, strong) UIWindow *hostWindow;
 @end
 
 @implementation NAOverlay
@@ -39,16 +40,45 @@
 
 - (void)attachToWindow:(UIWindow *)window
 {
+    UIWindowScene *scene;
+    UIWindow *w;
+
     if (!window) return;
-    if (self.superview == window) {
-        self.frame = window.bounds;
+    if (self.hostWindow) {
+        self.hostWindow.frame = [UIScreen mainScreen].bounds;
+        self.frame = self.hostWindow.bounds;
         return;
     }
-    [self removeFromSuperview];
-    self.frame = window.bounds;
+
+    /* نافذة رسم منفصلة فوق الكل (أسلوب KAlert) حتى لا تُحجب تحت GL اللعبة */
+    scene = window.windowScene;
+    if (!scene) {
+        for (UIScene *s in [UIApplication sharedApplication].connectedScenes) {
+            if ([s isKindOfClass:[UIWindowScene class]]) { scene = (UIWindowScene *)s; break; }
+        }
+    }
+    w = scene ? [[UIWindow alloc] initWithWindowScene:scene]
+              : [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
+    if (!w) return;
+
+    w.windowLevel = UIWindowLevelStatusBar + 1.0;
+    w.backgroundColor = [UIColor clearColor];
+    {
+        UIViewController *root = [[UIViewController alloc] init];
+        root.view = self;
+        w.rootViewController = root;
+    }
+    w.frame = [UIScreen mainScreen].bounds;
+    self.frame = w.bounds;
     self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    [window addSubview:self];
-    [window bringSubviewToFront:self];
+    w.hidden = NO;
+    self.hostWindow = w;
+}
+
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event
+{
+    (void)point; (void)event;
+    return nil;   /* اللمس يمر للعبة تحتنا دائماً */
 }
 
 - (void)detach
@@ -81,6 +111,8 @@
 - (void)beginFrame
 {
     self.cursor = 0;
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
 }
 
 - (void)endFrame
@@ -90,6 +122,7 @@
         CAShapeLayer *l = (CAShapeLayer *)[self.pool objectAtIndex:i];
         l.hidden = YES;
     }
+    [CATransaction commit];
 }
 
 /* ---------- عناصر ---------- */
