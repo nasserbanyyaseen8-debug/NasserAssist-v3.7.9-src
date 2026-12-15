@@ -1,0 +1,1480 @@
+===== Ball super=None addr=0x1047fd998 =====
+IVARS
+  0x800000008 mVisualTableOrigin : {CGPoint="x"d"y"d}
+  0x18 visualBall : @"ProjectedSphere"
+  0x20 _physicsProperties : {BallPhysicsProperties="position"{?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}"velocity"{?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}"radius"{MCNumber="mValue"d}"spin"{?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}"z"{MCNumber="mValue"d}}"mass"{MCNumber="mValue"d}"volume"{MCNumber="mValue"d}}
+  0x800000070 _shaderInplayTimeElapsed : {MCNumber="mValue"d}
+  0x78 _ballShine : @"CCSprite"
+  0x800000080 _shineToBallDiameterRatio : f
+  0x88 _ballHighlight : @"CCSprite"
+  0x400000090 _objectBallAnimationInterval : f
+  0x500000094 _highlightAnimationActivated : B
+  0x600000095 _highlightSteadyActivated : B
+  0x800000096 _shouldDelayOnTransitionFromSteadyToPulseHighlight : B
+  0x98 _clothClippingNode : @"CCNode"
+  0x8000000a0 _notClippingNode : @"CCNode"
+  0xc000000a8 classification : i
+  0xac state : i
+  0x4000000b0 number : I
+  0x8000000b4 ballSpriteNumber : I
+  0x9000000b8 modified : B
+  0xa000000b9 movable : B
+  0xb000000ba hasHighlight : B
+  0xc000000bb hasShadow : B
+  0x4000000bc shouldGoOnRailWhenPocketed : B
+METHODS
+  0x100075fd0 initWithNumber:radius:classification:initialPosition:initialVelocity: @64@0:8I16{MCNumber=d}20i28{?={MCNumber=d}{MCNumber=d}}32{?={MCNumber=d}{MCNumber=d}}48
+  0x100076380 createHighlight v16@0:8
+  0x1000763c8 initWithNumber:radius:classification: @32@0:8I16{MCNumber=d}20i28
+  0x100076408 dealloc v16@0:8
+  0x100076484 setState: v20@0:8i16
+  0x100076520 stop v16@0:8
+  0x100076538 move: v24@0:8{MCNumber=d}16
+  0x10007659c rotate: v24@0:8{MCNumber=d}16
+  0x100076638 resetRotation v16@0:8
+  0x1000766c4 resetRotationRandomly v16@0:8
+  0x10007674c isMoving B16@0:8
+  0x10007676c isMovingOrSpinning B16@0:8
+  0x1000767b4 onTable B16@0:8
+  0x1000767c8 spotAt: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x10007681c setVisualBallScale: v20@0:8f16
+  0x100076874 renderedDiameter f16@0:8
+  0x100076924 captureShineSizeRatio v16@0:8
+  0x100076998 relayoutVisualsForCurrentWindow v16@0:8
+  0x100076b60 setVisualBallclothClippingNode:notClippingNode: v32@0:8@16@24
+  0x100076b98 removeVisualBallFromParent v16@0:8
+  0x100076bc8 setVisualTableOrigin: v32@0:8{CGPoint=dd}16
+  0x100076bd0 updateVisualBall v16@0:8
+  0x100076d40 setOpacity: v20@0:8C16
+  0x100076d98 fadeIn v16@0:8
+  0x100076da0 fadeInWithDuration: v20@0:8f16
+  0x100076e74 fadeOut v16@0:8
+  0x100076e80 fadeOutWithSphereDuration:shineDuration: v24@0:8f16f20
+  0x100076f4c activateHighlight v16@0:8
+  0x100076f58 runSingleHighlight v16@0:8
+  0x100076f64 runContinuousHighlightAndStopAfter: v24@0:8d16
+  0x100077048 runHighlightWithEndAction: v24@0:8:16
+  0x1000773f8 increaseDelayObjectBallAnimationInterval v16@0:8
+  0x10007741c steadyHighlight v16@0:8
+  0x1000775ac deactivateHighlight v16@0:8
+  0x100077660 resetBallHighlight v16@0:8
+  0x100077780 shouldHideBallWhenPocketed B16@0:8
+  0x1000777a4 onSphereVisitEnd v16@0:8
+  0x1000777a8 setSpin: v40@0:8{?={MCNumber=d}{MCNumber=d}{MCNumber=d}}16
+  0x1000777c4 spin {?={MCNumber=d}{MCNumber=d}{MCNumber=d}}16@0:8
+  0x1000777d8 setPosition: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1000777ec position {?={MCNumber=d}{MCNumber=d}}16@0:8
+  0x1000777f8 setVelocity: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x10007780c velocity {?={MCNumber=d}{MCNumber=d}}16@0:8
+  0x100077818 setMass: v24@0:8{MCNumber=d}16
+  0x100077824 mass {MCNumber=d}16@0:8
+  0x100077830 setRadius: v24@0:8{MCNumber=d}16
+  0x10007783c radius {MCNumber=d}16@0:8
+  0x100077848 setVolume: v24@0:8{MCNumber=d}16
+  0x100077854 volume {MCNumber=d}16@0:8
+  0x100077860 shouldDelayOnTransitionFromSteadyToPulseHighlight B16@0:8
+  0x100077868 setShouldDelayOnTransitionFromSteadyToPulseHighlight: v20@0:8B16
+  0x100077870 shaderInplayTimeElapsed {MCNumber=d}16@0:8
+  0x10007787c setShaderInplayTimeElapsed: v24@0:8{MCNumber=d}16
+  0x100077888 .cxx_construct @16@0:8
+===== Table super=CCLayer addr=0x1047fe488 =====
+IVARS
+  0x3f8 mTableProperties : @"<TableProperties>"
+  0x800000400 mBallProperties : @"<BallProperties>"
+  0x800000408 _frictionProperties : {FrictionProperties="_coefficientOfSlidingFriction"{MCNumber="mValue"d}"_coefficientOfRollingFriction"{MCNumber="mValue"d}"_coefficientOfSpinningFriction"{MCNumber="mValue"d}"_timeOfequilibriumFactor"{MCNumber="mValue"d}"_velocityReductionSlidingFactor"{MCNumber="mValue"d}"_velocityReductionRollingFactor"{MCNumber="mValue"d}"_deltaSpinFactor"{MCNumber="mValue"d}"_table"@"Table"}
+  0x800000448 _physicsAreas : {vector<std::shared_ptr<PhysicsArea>, std::allocator<std::shared_ptr<PhysicsArea>>>="__begin_"^v"__end_"^v""{?="__cap_"^v}}
+  0x800000460 _visualPatches : {vector<CCSprite *, std::allocator<CCSprite *>>="__begin_"^@"__end_"^@""{?="__cap_"^@}}
+  0x478 _ruleset : ^v
+  0x800000480 _factory : {TableFactory="_behaviours"{map<std::type_index, ITableFactoryMember *, std::less<std::type_index>, std::allocator<std::pair<const std::type_index, ITableFactoryMember *>>>="__tree_"{__tree<std::__value_type<std::type_index, ITableFactoryMember *>, std::__map_value_compare<std::type_index, std::pair<const std::type_index, ITableFactoryMember *>, std::less<std::type_index>>, std::allocator<std::pair<const std::type_index, ITableFactoryMember *>>>="__begin_node_"^v""{?="__end_node_"{__tree_end_node<std::__tree_node_base<void *> *>="__left_"^v}}""{?="__size_"Q}}}}
+  0x800000498 mBalls : @"NSArray"
+  0x4a0 mBallsPotted : @"NSMutableArray"
+  0x4a8 mTableShape : {vector<MCNumberPoint, std::allocator<MCNumberPoint>>="__begin_"^{?}"__end_"^{?}""{?="__cap_"^{?}}}
+  0x4c0 mTightTableShape : {vector<MCNumberPoint, std::allocator<MCNumberPoint>>="__begin_"^{?}"__end_"^{?}""{?="__cap_"^{?}}}
+  0x4d8 mBallBallCollisionEvent : @"TableCollisionEvent"
+  0x8000004e0 mBallCushionCollisionEvent : @"TableCollisionEvent"
+  0x4e8 _shotResults : None
+  0x5d0 mTableCollisionBounds : {MCRect="origin"{?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}"size"{?="width"{MCNumber="mValue"d}"height"{MCNumber="mValue"d}}}
+  0x8000005f0 mReSpotBounds : {MCRect="origin"{?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}"size"{?="width"{MCNumber="mValue"d}"height"{MCNumber="mValue"d}}}
+  0x800000610 mPaused : B
+  0x611 mShowReSpotBounds : B
+  0x618 mVisualTableOrigin : {CGPoint="x"d"y"d}
+  0x200000628 _lastLoadedSpritePaths : None
+  0x1000006a0 _lastLoadedOverrideSprites : B
+  0x8000006a1 _lastLoadedIsGoldenShot : B
+  0x8000006a2 _hasLoadedTableSprites : B
+  0x6a3 _showBallRail : B
+  0x3000006a4 _usesSideBallRunner : B
+  0x8000006a8 mLightSourcePosition : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x8000006b8 mBallShadows : @"NSMutableArray"
+  0x6c0 _ballShadowToBallDiameterRatio : f
+  0x6c8 _ballsClothClippingNode : @"MCClippingNode"
+  0x8000006d0 mTableFloor : @"CCNode"
+  0x6d8 _tableSprite : @"ReplaceableSprite"
+  0x6e0 _fadingTableSprite : @"ReplaceableSprite"
+  0x6e8 _playerDecalSprite : @"ReplaceableSprite"
+  0x1000006f0 _opponentDecalSprite : @"ReplaceableSprite"
+  0x6f8 mTopLeftPocketSprite : @"CCSprite"
+  0x800000700 mTopRightPocketSprite : @"CCSprite"
+  0x708 mBottomLeftPocketSprite : @"CCSprite"
+  0x800000710 mBottomRightPocketSprite : @"CCSprite"
+  0x718 mTopMiddlePocketSprite : @"CCSprite"
+  0x800000720 mBottomMiddlePocketSprite : @"CCSprite"
+  0x728 mBreakLineSprite : @"CCSprite"
+  0x800000730 mBallRunnerSprite : @"CCSprite"
+  0x800000738 mBallRunnerShape : r^v
+  0x800000740 mBallRunnerDistance : {MCNumber="mValue"d}
+  0x748 mBallRunnerDistanceUsed : {MCNumber="mValue"d}
+  0x400000750 mBallRunnerAnimations : @"NSMutableArray"
+  0x758 mBallRunnerSide : i
+  0x800000760 mBallRunnerDeltaTimeAccumulator : {MCNumber="mValue"d}
+  0x800000768 mRespotHighlight : @"MCFramedSprite"
+  0x770 mBackgroundShadowFrame : @"MCFramedSprite"
+  0x778 mBallPottedCallback : @"Callback"
+  0x800000780 mPocketNominationSprites : @"NSMutableArray"
+  0x788 mPocketCalledSprites : @"NSMutableArray"
+  0x800000790 mPocketCalledSpriteAnimations : @"NSMutableArray"
+  0x798 _tablePockets : @"NSMutableArray"
+  0x8000007a0 _tableCushions : @"NSArray"
+  0x8000007a8 _tableCushionsActive : B
+  0x7b0 mDrawObject : @"MCDrawObject"
+  0x8000007b8 _combinedBallRadiusSquared : {MCNumber="mValue"d}
+METHODS
+  0x10000de24 reloadTableSpritesForCurrentLayout v16@0:8
+  0x10000df48 relayoutForCurrentSafeArea v16@0:8
+  0x10000e7ac findBallRunnerAnimationForBall: @20@0:8I16
+  0x10000e8c8 captureBallRunnerProgress {vector<BallRunnerProgress, std::allocator<BallRunnerProgress>>=^{BallRunnerProgress}^{BallRunnerProgress}{?=^{BallRunnerProgress}}}16@0:8
+  0x10000eb50 restoreBallRunnerProgress: v24@0:8r^v16
+  0x1000b853c initWithRuleset: @24@0:8^v16
+  0x1000b9754 clearVisualPatches v16@0:8
+  0x1000b97b0 createTableCushionsClippingNode @16@0:8
+  0x1000b980c rebuildBallsClothStencil v16@0:8
+  0x1000b9870 computeVisualTableOrigin {CGPoint=dd}16@0:8
+  0x1000b9be4 createClothClippingNode v16@0:8
+  0x1000b9c18 assignDebugTagToBall: v24@0:8@16
+  0x1000b9c1c createBalls v16@0:8
+  0x1000b9f0c createLabels v16@0:8
+  0x1000b9f10 createInfoShotLabels:tableWidthPts: v32@0:8d16d24
+  0x1000b9f14 createInfoShotLabelWithString: @24@0:8@16
+  0x1000b9f1c createDebugInfoLabel:tableWidthPts: v32@0:8d16d24
+  0x1000b9f20 setupInfoShotDeviceInfoLabel v16@0:8
+  0x1000b9f24 setupInfoShotGameGenerationLabel v16@0:8
+  0x1000b9f28 createTableBackgroundShadow:tableWidth: v32@0:8{MCNumber=d}16{MCNumber=d}24
+  0x1000ba104 createTablePockets v16@0:8
+  0x1000ba988 createTableCushions v16@0:8
+  0x1000bb0c0 cushionCollisionOnLine: @24@0:8r^v16
+  0x1000bb140 cushionCollisionWithPoint: @20@0:8s16
+  0x1000bb1c0 dealloc v16@0:8
+  0x1000bb4b8 cleanTableSprites v16@0:8
+  0x1000bb668 loadTableSpritesWithOverrideSprites:paths: v28@0:8B16r^v20
+  0x1000bb674 loadTableSpritesWithOverrideSprites:isGoldenShot:paths: v32@0:8B16B20r^v24
+  0x1000bd4b0 loadCustomTable: v24@0:8r^v16
+  0x1000bd52c loadCustomPhysics: v24@0:8r^v16
+  0x1000bd6d8 loadCustomRack: v24@0:8r^v16
+  0x1000bd804 createVisualPatches v16@0:8
+  0x1000bd944 fadeTableSprites: v24@0:8r^v16
+  0x1000bda7c fadeFinish v16@0:8
+  0x1000bdac8 createCushionSprite:scale:position:anchorPoint:cushionIndex: v76@0:8@16{CGPoint=dd}24{CGPoint=dd}40{CGPoint=dd}56s72
+  0x1000bdb80 highlightTableCushion: v24@0:8@16
+  0x1000bdc80 highlightFailedTableCushions v16@0:8
+  0x1000bdd78 getActiveCushions @16@0:8
+  0x1000bde94 getOppositeCushionsByPocketIndex: {vector<short, std::allocator<short>>=^s^s{?=^s}}20@0:8i16
+  0x1000bdee0 getCushionSideByCollision: i24@0:8r^v16
+  0x1000be06c getCushionSideByCollisionLine: i24@0:8r^v16
+  0x1000be090 getCushionSideByCollisionPoint: i20@0:8s16
+  0x1000be0b4 rackBalls v16@0:8
+  0x1000be110 resetReSpotBounds v16@0:8
+  0x1000be14c tableShape r^v16@0:8
+  0x1000be1a0 cushions @16@0:8
+  0x1000be1b0 getCueBall @16@0:8
+  0x1000be1b8 getObjectBall @16@0:8
+  0x1000be2d0 getBallByNumber: @20@0:8I16
+  0x1000be3d8 getNumBallsOnTable I16@0:8
+  0x1000be4ec isLegalSpot:point:considerTableBounds: B44@0:8@16{?={MCNumber=d}{MCNumber=d}}24B40
+  0x1000be518 isLegalSpot:point:considerTableBounds:considerRespotBounds: B48@0:8@16{?={MCNumber=d}{MCNumber=d}}24B40B44
+  0x1000be7ec isBallOverlappingAnyPocket:position: B40@0:8@16{?={MCNumber=d}{MCNumber=d}}24
+  0x1000be8e8 findBestFit:obeyRespotBounds: {?={MCNumber=d}{MCNumber=d}}28@0:8@16B24
+  0x1000be8fc findBestFit:obeyRespotBounds:checkIfOtherBallsAreInPlay: {?={MCNumber=d}{MCNumber=d}}32@0:8@16B24B28
+  0x1000beecc getBestFitTolerance {MCNumber=d}16@0:8
+  0x1000beedc respotBall:position:reSpotRule: v44@0:8@16{?={MCNumber=d}{MCNumber=d}}24i40
+  0x1000bf214 playBallBallCollisionSound v16@0:8
+  0x1000bf320 flushCollisionEvents v16@0:8
+  0x1000bf410 canBallReachPoint:point:excludedBalls: B48@0:8@16{?={MCNumber=d}{MCNumber=d}}24@40
+  0x1000bf648 canBallHitBall:ballB: B32@0:8@16@24
+  0x1000bf9b0 prepareShotResultsForNewShot v16@0:8
+  0x1000bf9e4 checkValidCushionShotCollision: v24@0:8^v16
+  0x1000bfb24 updateVisuals v16@0:8
+  0x1000bfde0 update: v24@0:8d16
+  0x1000bfe40 showsBallRail B16@0:8
+  0x1000bfe50 usesSideBallRunner B16@0:8
+  0x1000bfe60 hiddenRailBallPosition {?={MCNumber=d}{MCNumber=d}}16@0:8
+  0x1000bfe70 addToBallRunner:playSound:hasAnimation: v32@0:8@16B24B28
+  0x1000bfff0 addToBallRunner:playSound: v28@0:8@16B24
+  0x1000bfff8 addToBallRunnerWithoutAnimation: v24@0:8@16
+  0x1000c0004 removeFromBallRunner: v24@0:8@16
+  0x1000c0140 updateBallRunner: v24@0:8d16
+  0x1000c035c getBallRunnerDistance {MCNumber=d}16@0:8
+  0x1000c0370 resetBallRunner v16@0:8
+  0x1000c0394 setBallRunnerPaused: v20@0:8B16
+  0x1000c0484 getBallRunnerIndex: q24@0:8@16
+  0x1000c04fc setBallRunnerSide: v20@0:8i16
+  0x1000c09ac showRespotHighlight: v20@0:8B16
+  0x1000c0af8 hideRespotHighlight: v20@0:8B16
+  0x1000c0be0 showAllPocketsForNomination: v20@0:8B16
+  0x1000c0ec0 hideAllPocketsForNomination v16@0:8
+  0x1000c0ec8 hideAllPocketsForNomination: v20@0:8B16
+  0x1000c1130 deactivatePocketCushions v16@0:8
+  0x1000c1228 deactivateCushionHighlightsWithoutAnimation v16@0:8
+  0x1000c1314 arePocketCushionsActive B16@0:8
+  0x1000c1324 setNominatedPocket:isPlayer: v28@0:8Q16B24
+  0x1000c1854 setNominatedPocketWithoutAnimations:isPlayer: v28@0:8Q16B24
+  0x1000c1b68 activatePocketCushions: v20@0:8i16
+  0x1000c1c50 activatePocketCushionsWithoutAnimations: v20@0:8i16
+  0x1000c1d38 getPositionForPocket: {CGPoint=dd}24@0:8Q16
+  0x1000c1db4 setBallsVisible: v20@0:8B16
+  0x1000c1ebc getCushionSize f16@0:8
+  0x1000c1ef8 updateDebugInfo v16@0:8
+  0x1000c1efc updateInfoShotPower: v24@0:8{MCNumber=d}16
+  0x1000c1f00 updateInfoShotDragInCM:andPoints: v32@0:8{MCNumber=d}16{MCNumber=d}24
+  0x1000c1f04 updateInfoShotAimAngle: v24@0:8{MCNumber=d}16
+  0x1000c1f08 updateInfoShotEnglish: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1000c1f0c setupTableDecalsWithTintColor: v20@0:8{_ccColor4B=CCCC}16
+  0x1000c2084 addDecalToTableFromProductId:onPosition:decalTintColor:withDebugTag:anchorPoint:flipHorizontally: @68@0:8I16{CGPoint=dd}20{_ccColor4B=CCCC}36@40{CGPoint=dd}48B64
+  0x1000c2174 setupDecalSprite:onPosition:decalTintColor:withDebugTag:anchorPoint:flipHorizontally: v72@0:8@16{CGPoint=dd}24{_ccColor4B=CCCC}40@44{CGPoint=dd}52B68
+  0x1000c2228 onFileDownloaded: v24@0:8@16
+  0x1000c22ac refreshDecalScale:flipHorizontally: v28@0:8@16B24
+  0x1000c2344 activateBallsHighlightWithClassification: v20@0:8i16
+  0x1000c234c runBallsSingleHighlightWithClassification: v20@0:8i16
+  0x1000c2354 highlightBallsWithClassification:shouldLoop: v24@0:8i16B20
+  0x1000c2494 deactivateBallsHighlight v16@0:8
+  0x1000c2590 canMoveBalls B16@0:8
+  0x1000c2598 getLogicalFrameTime {MCNumber=d}16@0:8
+  0x1000c25b4 isFastComputationEnabled B16@0:8
+  0x1000c25bc canNewBallsBeAdded B16@0:8
+  0x1000c25c4 activateContinuousHighlightOnAllBalls v16@0:8
+  0x1000c26c8 deactivateHighlightOnAllBalls v16@0:8
+  0x1000c27b0 paused B16@0:8
+  0x1000c27c0 setPaused: v20@0:8B16
+  0x1000c27d0 showReSpotBounds B16@0:8
+  0x1000c27e0 setShowReSpotBounds: v20@0:8B16
+  0x1000c27f0 tableProperties @16@0:8
+  0x1000c2800 ballProperties @16@0:8
+  0x1000c2810 frictionProperties r^{FrictionProperties={MCNumber=d}{MCNumber=d}{MCNumber=d}{MCNumber=d}{MCNumber=d}{MCNumber=d}{MCNumber=d}@}16@0:8
+  0x1000c2820 physicsAreas r^v16@0:8
+  0x1000c2830 ballBallCollisionEvent @16@0:8
+  0x1000c2840 ballCushionCollisionEvent @16@0:8
+  0x1000c2850 balls @16@0:8
+  0x1000c2860 shotResults ^v16@0:8
+  0x1000c2870 tableBounds {MCRect={?={MCNumber=d}{MCNumber=d}}{?={MCNumber=d}{MCNumber=d}}}16@0:8
+  0x1000c2888 tableReSpotBounds {MCRect={?={MCNumber=d}{MCNumber=d}}{?={MCNumber=d}{MCNumber=d}}}16@0:8
+  0x1000c28a0 setTableReSpotBounds: v48@0:8{MCRect={?={MCNumber=d}{MCNumber=d}}{?={MCNumber=d}{MCNumber=d}}}16
+  0x1000c28d0 visualTableOrigin {CGPoint=dd}16@0:8
+  0x1000c28e4 ballPottedCallback @16@0:8
+  0x1000c28f4 ruleset ^v16@0:8
+  0x1000c2904 ballsClothClippingNode @16@0:8
+  0x1000c2914 combinedBallRadiusSquared {MCNumber=d}16@0:8
+  0x1000c2928 .cxx_destruct v16@0:8
+  0x1000c29fc .cxx_construct @16@0:8
+===== GameManager super=CCLayer addr=0x1047ff108 =====
+IVARS
+  0x8000003f8 _cacher : ^{GameManagerCacher=@}
+  0x400 _opponentCueData : {OpponentSelectedCueData="cueId"i"cueLevel"i"cueStats"{CueStatsWithBonus="_power"I"_spin"I"_aim"I"_time"I}}
+  0x418 _stateManager : @"MCMenuStateManager"
+  0x420 _pendingStateList : @"NSMutableArray"
+  0x800000428 _rules : ^v
+  0x430 mTable : @"Table"
+  0x438 _ballsBackupMap : None
+  0x400000460 mBallInHandStateBackup : B
+  0x800000464 mPlayerClassificationBackup : i
+  0xc00000468 mOpponentClassificationBackup : i
+  0x46c mRuleStateBackup : i
+  0x100000470 _aimAngleBackup : {MCNumber="mValue"d}
+  0x478 _teamAssigmentBallsHighlightState : i
+  0x800000480 _ballsHighlightDeactivatedEventHandler : {EventWrapper="_id"Q"_event"{basic_string<char, std::char_traits<char>, std::allocator<char>>=""{?="__rep_"(__rep="__s"{__short="__data_"[23c]"__size_"b7"__is_long_"b1}"__l"{__long="__data_"*"__size_"Q"__cap_"b63"__is_long_"b1})}}}
+  0x4a0 _boxOpeningFailureEventHandler : {EventWrapper="_id"Q"_event"{basic_string<char, std::char_traits<char>, std::allocator<char>>=""{?="__rep_"(__rep="__s"{__short="__data_"[23c]"__size_"b7"__is_long_"b1}"__l"{__long="__data_"*"__size_"Q"__cap_"b63"__is_long_"b1})}}}
+  0x4c0 _creatorModeMovingRemovableBallEventHandler : {EventWrapper="_id"Q"_event"{basic_string<char, std::char_traits<char>, std::allocator<char>>=""{?="__rep_"(__rep="__s"{__short="__data_"[23c]"__size_"b7"__is_long_"b1}"__l"{__long="__data_"*"__size_"Q"__cap_"b63"__is_long_"b1})}}}
+  0x4e0 _creatorModeRemovingBallEventHandler : {EventWrapper="_id"Q"_event"{basic_string<char, std::char_traits<char>, std::allocator<char>>=""{?="__rep_"(__rep="__s"{__short="__data_"[23c]"__size_"b7"__is_long_"b1}"__l"{__long="__data_"*"__size_"Q"__cap_"b63"__is_long_"b1})}}}
+  0x800000500 mVisualCue : @"VisualCue"
+  0x800000508 _visualCueWide : @"VisualCueWide"
+  0x800000510 mVisualEnglishControl : @"VisualEnglishControl"
+  0x800000518 mVisualCueBallControl : @"VisualCueBallControl"
+  0x520 mVisualEnglishControlBackground : @"CCSprite"
+  0xe00000528 mGameHUD : @"GameHUD"
+  0x530 mBallsPottedPopup : @"BallsPottedPopUp"
+  0x200000538 _previousState : i
+  0x540 _statesNode : @"CCNode"
+  0xc00000548 isInitialized : B
+  0x300000550 mStateManager : @"StateManager"
+  0x558 mPlayer : @"PoolPlayer"
+  0x800000560 mOpponent : @"PoolPlayer"
+  0x568 _gameGeneration : I
+  0x56c _hasStartedMenuState : B
+  0x80000056d _isMovingTargets : B
+  0x80000056e _preserveMatchStateOnReload : B
+  0x800000570 _lastLayoutSafeAreaSize : {CGSize="width"d"height"d}
+  0x800000580 mCurrentTouches : @"NSMutableArray"
+  0xc00000588 mNumCurrentTouches : Q
+  0x800000590 _inARowPottedBalls : I
+  0x594 _pottedState : i
+  0x400000598 _numberOfpottedBalls : I
+  0x80000059c mStartAim : B
+  0x5a0 mPreviousAngle : {MCNumber="mValue"d}
+  0x8000005a8 mMenu : @"CCMenuInputForwarder"
+  0x8000005b0 mChatButton : @"CCMenuItem"
+  0x5b8 _chatButtonDisabled : @"CCSprite"
+  0x8000005c0 mChatBubblePlayer : @"IngameChatBubble"
+  0x8000005c8 mChatBubbleOpponent : @"IngameChatBubble"
+  0xc000005d0 mPendentOpponentChatMessageId : @
+  0xd000005d8 _isPendingOpponentMessageFree : B
+  0x5e0 mBackgroundShadowSprite : @"CCSprite"
+  0xc000005e8 _backgroundShadowTargetOpacity : C
+  0x8000005f0 _tutorialController : @"GameplayTutorial"
+  0x5f8 _goldenShotHeader : @"GoldenShotHeaderNode"
+  0x400000600 _goldenShotTableType : i
+  0x800000604 _luckyShotsTaken : I
+  0x900000608 mVisualCueInputWasActive : B
+  0xa00000609 mVisualEnglishControlIsActive : B
+  0xb0000060a mVisualCueBallControlInputWasActive : B
+  0xc0000060b mVisualCueBallControlInputIsActive : B
+  0x80000060c mWasAnimatingCueBall : B
+  0x60d mBallInHandFirstDeactivation : B
+  0x610 mQuickFirePreviousState : i
+  0x618 mQuickFireUITime : d
+  0x800000620 _gameClockPausedForWindowResize : B
+  0x800000624 mGameMode : i
+  0x628 _matchId : @"NSString"
+  0x800000630 mTierID : @"NSNumber"
+  0x638 _tierCode : {basic_string<char, std::char_traits<char>, std::allocator<char>>=""{?="__rep_"(__rep="__s"{__short="__data_"[23c]"__size_"b7"__is_long_"b1}"__l"{__long="__data_"*"__size_"Q"__cap_"b63"__is_long_"b1})}}
+  0x650 _tournamentRound : i
+  0x800000654 mPlayerWins : I
+  0x658 mOpponentWins : I
+  0x65c mAllInPot : I
+  0x660 _tournamentPot : {optional<unsigned int>=""(?="__null_state_"c"__val_"I)"__engaged_"B}
+  0x400000668 _tournamentRunnerUpPot : {optional<unsigned int>=""(?="__null_state_"c"__val_"I)"__engaged_"B}
+  0x400000670 mPlayerWinStreak : I
+  0x674 mOpponentWinStreak : I
+  0x800000678 mCurrentTurnDuration : d
+  0x800000680 mPlayerTurnTimeFinished : B
+  0x800000684 mCurrentShotId : I
+  0xc00000688 mAnimationDoneSent : B
+  0xe00000689 _changedTurn : B
+  0xf00000690 mAimEventQueueFlushTimeAccum : d
+  0x800000698 mAimEventQueue : @"NSMutableArray"
+  0x8000006a0 mFeedbackMessageList : @"NSMutableArray"
+  0x6a8 mFeedbackMessageToRemoveList : @"NSMutableArray"
+  0x8000006b0 mFoulPopUp : @"FoulPopUp"
+  0x6b8 mAchievementPopUp : @"AchievementPopUp"
+  0x8000006c0 mMessagePopUp : @"IconTextPopUp"
+  0x8000006c8 mAutoRechargePopUp : @"AutoRechargePopUp"
+  0x8000006d0 mPopUpQueue : @"NSMutableArray"
+  0x6d8 mCuesToIgnoreOnOutOfCharge : @"NSMutableArray"
+  0x8000006e0 mOpponentCueList : @"NSMutableArray"
+  0x6e8 mCueListToShow : @"NSArray"
+  0x8000006f0 mSelectedCueIdToShow : i
+  0x6f8 mOpponentAchievementList : @"NSMutableArray"
+  0x400000700 mFingerAnimationStartPoint : f
+  0x800000704 mFingerAnimationEndPoint : f
+  0x708 mLastPlayer : @"PoolPlayer"
+  0x400000710 mPlayersTurnNumber : I
+  0x800000714 mOpponentTurnNumber : I
+  0x718 _numMatchesPlayed : I
+  0x720 mTimeToShowNotRespondingMessage : d
+  0x728 mTimeToPingServer : d
+  0x730 mServerPinged : B
+  0x738 mFadeSprite : @"CCSprite"
+  0x740 mBackgroundFrame : @"MCFramedSprite"
+  0x748 mBackgroundBlocks : @"NSMutableArray"
+  0x100000750 mLoaded : B
+  0x800000751 _hasPendingUserInfoDuringReconnect : B
+  0x758 mAppStoreWarningPopUp : @"AppStoreWarningPopup"
+  0x760 mIsChallenge : B
+  0x768 mPocketNominationButtons : @"NSMutableArray"
+  0x800000770 mPocketNominationButtonCallbacks : @"NSMutableArray"
+  0x100000778 mPocketNominationMaxDistances : @"NSMutableArray"
+  0x400000780 mHideGuidelinesMode : B
+  0x788 mStoredTurnTime : d
+  0x800000790 mStoredPlayerRemainingTurnTime : d
+  0x798 mStoredOpponentRemainingTurnTime : d
+  0x8000007a0 mStoredPlayerTime : d
+  0x7a8 mStoredOpponentTime : d
+  0x8000007b0 mStoredMultiplierBalls : @"NSArray"
+  0x9000007b8 mWinnerFeedbackEffectActive : B
+  0xa000007b9 mSolidsFeedbackEffectActive : B
+  0x7ba mStripesFeedbackEffectActive : B
+  0xd000007bb mWasShowingQuickFireHelpPopup : B
+  0xb000007bc mWasShowingQuickFireStartPopup : B
+  0x8000007bd mWasShowingQuickFireGameOverPopup : B
+  0x4000007c0 mQuickFireShotsMade : I
+  0x8000007c4 mQuickFireBallsPotted : I
+  0xc000007c8 mQuickFireAccuracy : f
+  0x7cc mQuickFireLongestStreak : I
+  0x8000007d0 mQuickFireAimTimePerShot : d
+  0x7d8 mQuickFireTotalTimePlayed : d
+  0x4000007e0 mQuickFireRackReached : I
+  0x8000007e4 mQuickFireScore : f
+  0xc000007e8 mQuickFireHighScore : f
+  0xd000007ec mQuickFireShowHighScoreBadge : B
+  0x4000007ed mWasShowingHotSeatGameOverPopup : B
+  0x8000007ee mLostTurnWhileShowingPopup : B
+  0x9000007ef mHasEnteredPlayerTurn : B
+  0x7f0 mDelayedOutOfChargeSlider : B
+  0x1000007f4 mDelayedOutOfChargeSliderCueId : i
+  0x8000007f8 mDelayedAutoRechargePopUp : B
+  0x8000007fc mDelayedCueAutoRechargeId : i
+  0x800000800 mDelayedUserInfoUpdate : {user_info_update="_vptr$MessageLite"^^?"_unknown_fields_"{basic_string<char, std::char_traits<char>, std::allocator<char>>=""{?="__rep_"(__rep="__s"{__short="__data_"[23c]"__size_"b7"__is_long_"b1}"__l"{__long="__data_"*"__size_"Q"__cap_"b63"__is_long_"b1})}}"_has_bits_"[1I]"_cached_size_"i"update_type_"i"total_delta_"i"final_"Q"context_"i"vip_delta_"i"id_"(IdUnion="product_id_"i"trophies_id_"^v"string_id_"^v)"_oneof_case_"[1I]}
+  0x850 mHasDelayedUserInfoUpdate : B
+  0x800000851 mIsTutorialPopup : B
+  0x800000858 mMenuOutOfChargeSlider : @"MenuOutOfChargeSlider"
+  0x860 _wasCushionMsgDisplayed : B
+  0x861 _wasOpponentCushionMsgDisplayed : B
+  0x400000862 _forceClearBalls : B
+  0x800000864 _forceNominatePocketMode : i
+  0x800000868 _forceTableState : i
+  0x86c _hudHeight : f
+  0x400000870 _objectBallHighlightType : i
+  0x800000874 _shouldShowWrongAim : B
+  0xc00000878 _wrongAimTime : f
+  0x40000087c _shouldShowTeamAssignmentMessage : B
+  0x400000880 _betId : i
+  0x884 _isBetSelectionGame : B
+  0x800000888 _freeChatIsYourTurnLabel : @"MCAdjustableLabelTTF"
+  0x890 _inputBlocker : @"InputBlocker"
+  0x898 _fineTuningRuler : @"FineTuningRuler"
+  0x8000008a0 _hasPlayedMatchByTierSelector : None
+  0x8c8 _cuesUsedInShots : {Vector="__begin_"^{Value}"__end_"^{Value}""{?="__cap_"^{Value}}}
+  0xc000008e0 _shouldValidateMatchInfoRecoveryData : B
+  0x8e1 _storedMatchInfoMismatch : B
+  0xd000008e2 _isAddingBall : B
+  0x8000008e3 _spectatorMode : B
+  0x8000008e8 _spectatingMessagePopup : @"IconTextPopUp"
+  0x8f0 _player1CueData : {OpponentSelectedCueData="cueId"i"cueLevel"i"cueStats"{CueStatsWithBonus="_power"I"_spin"I"_aim"I"_time"I}}
+  0x908 _spectatorChatButtonMenu : @"CCHybridMenu"
+  0x800000910 _spectatorInfoButtonMenu : @"CCHybridMenu"
+  0x918 _spectatorInfoButton : @"SpectatorInfoButton"
+  0x920 _spectatorChatButton : @"ChannelChatButton"
+  0x928 _spectatorInfoButtonWrapper : {shared_ptr<ObjCWrapper>="__ptr_"^{ObjCWrapper}"__cntrl_"^{__shared_weak_count}}
+  0x800000938 _spectatorChatButtonWrapper : {shared_ptr<ObjCWrapper>="__ptr_"^{ObjCWrapper}"__cntrl_"^{__shared_weak_count}}
+  0x800000948 _spectatorChannelChatId : {basic_string<char, std::char_traits<char>, std::allocator<char>>=""{?="__rep_"(__rep="__s"{__short="__data_"[23c]"__size_"b7"__is_long_"b1}"__l"{__long="__data_"*"__size_"Q"__cap_"b63"__is_long_"b1})}}
+  0x200000960 _wasSpectatingWhenTournamentEnded : B
+METHODS
+  0x1007308e4 clearSpectatorInfo v16@0:8
+  0x1007309cc safeRemoveSpectatorControlsFromParent v16@0:8
+  0x100730a8c handleSpectatorNetworkEventTournamentState: v24@0:8r^v16
+  0x100730dd0 trySetupNonTournamentSpectatorMenuRedirect v16@0:8
+  0x100730eb4 clearSpectatorMenuRedirectState v16@0:8
+  0x100730fe8 scheduleInterstitialQualificationTimerIfNeeded v16@0:8
+  0x100731058 onSpectateQualificationTimerFired v16@0:8
+  0x100731074 networkEventSpectatorInitialization: v24@0:8r^v16
+  0x1007311bc networkEventSpectatorEvent:timeToSkipInMs: v32@0:8r^v16q24
+  0x100731214 processSpectatorGameEvent:timeToSkipInMs: v32@0:8r^v16q24
+  0x1007312e8 updateTurnProgressBarWithTurnTimeElapsedInMs: v24@0:8q16
+  0x10073136c updatePlayerTimerWithElapsedInMs: v24@0:8q16
+  0x100731400 networkEventSpectatorGameStarted:timeToSkipInMs: v32@0:8r^v16q24
+  0x10073154c processSpectatorPlayerEvent:timeToSkipInMs: v32@0:8r^v16q24
+  0x10073157c networkEventSpectatorSelectedCue:userId: v32@0:8r^v16r^v24
+  0x1007317b8 networkEventSpectatorAimEvents:timeToSkipInMs: v32@0:8r^v16q24
+  0x100731b50 networkEventSpectatorAnimateShot:timeToSkipInMs: v32@0:8r^v16q24
+  0x100731bf4 networkEventSpectatorShotOutcome:timeToSkipInMs: v32@0:8r^v16q24
+  0x10073244c networkEventSpectatorGameEnded:userId: v32@0:8r^v16r^v24
+  0x1007327c0 sendSpectatorStop v16@0:8
+  0x1007327c4 spectatorUpdate: v20@0:8f16
+  0x100732a50 setupSpectatingPopup v16@0:8
+  0x100732c24 setUpSpectatorChatBubbles v16@0:8
+  0x100732cac spectatorSkipStateRacking v16@0:8
+  0x100732d2c updateSpectatorMetadata: v24@0:8r^v16
+  0x100733168 initializeSpectatedPlayers: v24@0:8r^v16
+  0x100733534 setPlayer1:name:rating:league:selectedAvatarID:selectedDecalID:cueCollectionRank:medalProductId:alias: v84@0:8@16@24I32I36i40i44I48{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}52r^v76
+  0x100733644 initializeBallRotations v16@0:8
+  0x100733734 spectatorCheckAnimationEnd B16@0:8
+  0x100733930 tryThrowTeamAssignmentForSpectators: v24@0:8r^{ClassificationHelper=iiii}16
+  0x1007339ec spectatorTryShowTeamAssignmentForPlayer: v24@0:8@16
+  0x100733a9c updateVisualPlayer1Cue v16@0:8
+  0x100733b04 updateVisualPlayer2Cue v16@0:8
+  0x100733b6c spectatorUpdateCueStatsAndVisualGuide:cueCollectionRank: v28@0:8r^{CueStatsWithBonus=IIII}16I24
+  0x100733bf8 spectatorNominatedPocket:animationTime: B24@0:8I16f20
+  0x100733dec networkEventSpectatorChatMessage:timeToSkipInMs: v32@0:8r^v16q24
+  0x100733f2c networkEventSpectatorFreeChatMessage:timeToSkipInMs: v32@0:8r^v16q24
+  0x100734104 sendSpectatorStopIfOnOfflineGame B16@0:8
+  0x100734140 spectatorEnterStatePlayerWin v16@0:8
+  0x100734178 spectatorEnterStateOpponentWin v16@0:8
+  0x1007341b0 spectatorEnterStateSomeoneWon: v24@0:8@16
+  0x100734308 simulateShot:time: v28@0:8r^v16f24
+  0x10073435c spectatorEnterStatePlayerTurn v16@0:8
+  0x1007343ac spectatorEnterStateOpponentTurn v16@0:8
+  0x1007343e0 spectatorEnterStateTurnForPlayer: v24@0:8@16
+  0x100734720 addSpectatorMessagePopupToQueueForPlayer:isNominatingPocket:isPlayerChanged: v32@0:8@16B24B28
+  0x10073495c endSpectatorGame: v20@0:8B16
+  0x1007349b8 defaultEndSpectatorGameCallback v16@0:8
+  0x1007349fc defaultEndSpectatorGameWithDelay v16@0:8
+  0x100734a0c tournamentEndSpectatorGameCallback v16@0:8
+  0x100734a74 spectatorMatchStartingCallback v16@0:8
+  0x100734abc tournamentEndSpectatorGameWithDelay v16@0:8
+  0x100734acc overrideControlsForSpectatorMode v16@0:8
+  0x100734ad4 overrideControlsForSpectatorMode: v20@0:8B16
+  0x100734b60 enableSpectatorControls: v20@0:8B16
+  0x100734bc0 loadSpectatorControlButtonsForSpectator v16@0:8
+  0x100734c14 tryLoadSpectatorControlButtonsForPlayer v16@0:8
+  0x100734c88 initializeSpectatorPanelFromCachedUserIds: v24@0:8r^v16
+  0x100734ddc loadSpectatorControlButtonsForSpectatorWithCachedUserIds: v24@0:8r^v16
+  0x100734e74 loadSpectatorControlButtonsForPlayerWithCachedUserIds: v24@0:8r^v16
+  0x100734eb0 addSpectatorControlMenu:atWorldPosition: v40@0:8@16{CGPoint=dd}24
+  0x100734f00 spectatorInfoButtonWorldBounds {CGRect={CGPoint=dd}{CGSize=dd}}16@0:8
+  0x100734fb8 spectatorButtonPositionForLeft:isSpectator: {CGPoint=dd}24@0:8B16B20
+  0x100735064 createSpectatorChatButton:isSpectator: v24@0:8B16B20
+  0x100735338 createSpectatorInfoButton:isSpectator: v24@0:8B16B20
+  0x100735628 requestSpectatorListWithChannelId: v24@0:8r^v16
+  0x100735974 onSpectatorListReqSuccessCallback:infoButtonWrapper:chatButtonWrapper:channelId: v80@0:8r^v16{weak_ptr<ObjCWrapper>=^{ObjCWrapper}^{__shared_weak_count}}24{weak_ptr<ObjCWrapper>=^{ObjCWrapper}^{__shared_weak_count}}40{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}56
+  0x100735e4c onSpectatorIngameBackButtonPressed v16@0:8
+  0x100735e54 spectatorSetUpGame: v24@0:8@16
+  0x100736040 leaveSpectatingMatch v16@0:8
+  0x1007360a0 spectatorAddFoulPopUpToQueue:playerName: v28@0:8i16@20
+  0x1000116e4 captureTableBallsSnapshot {TableBallsSnapshot={ShotReplayState=B{MCNumber=d}{MCNumber=d}{MCNumber=d}{?={MCNumber=d}{MCNumber=d}}{MCNumber=d}{vector<ProtoBallState, std::allocator<ProtoBallState>>=^{ProtoBallState}^{ProtoBallState}{?=^{ProtoBallState}}}{shared_ptr<const pool::gameplay_randomisation_utils::RandomisationSnapshot>=^{RandomisationSnapshot}^{__shared_weak_count}}Bi}{vector<ProtoBallState, std::allocator<ProtoBallState>>=^{ProtoBallState}^{ProtoBallState}{?=^{ProtoBallState}}}BB{vector<BallRunnerProgress, std::allocator<BallRunnerProgress>>=^{BallRunnerProgress}^{BallRunnerProgress}{?=^{BallRunnerProgress}}}{vector<std::pair<unsigned int, BallClassification>, std::allocator<std::pair<unsigned int, BallClassification>>>=^v^v{?=^v}}I}16@0:8
+  0x100011acc restoreTableBallsSnapshot: v24@0:8r^v16
+  0x100011bc8 recreateTablePreservingBallsForResize v16@0:8
+  0x100011dc4 relayoutMenuStatesForResize v16@0:8
+  0x100011e20 isMenuStateMachineBusy B16@0:8
+  0x100011e34 stackedMenuStateCount Q16@0:8
+  0x100011e48 canHandleWindowResizeNow B16@0:8
+  0x100011f7c hasMenuStateStackedOverRoot B16@0:8
+  0x100011fa8 skipShotAnimationForWindowResize v16@0:8
+  0x100012008 rebuildScenePreservingMatchState v16@0:8
+  0x100012040 rebuildIdleSceneOnDefaultRules v16@0:8
+  0x1000120dc unloadSceneForRebuild v16@0:8
+  0x100012128 loadRebuiltScene v16@0:8
+  0x100012158 rebuildIdleSceneForCurrentWindow v16@0:8
+  0x100012220 captureMatchStateSnapshot {MatchStateSnapshot=idBddII@f{MCNumber=d}{?={MCNumber=d}{MCNumber=d}}BBB@{?={?=BB}{?=BB}{?=BB}{?=BB}{?=BB}{?=BB}B}BI{vector<std::string, std::allocator<std::string>>=^v^v{?=^v}}@{TableBallsSnapshot={ShotReplayState=B{MCNumber=d}{MCNumber=d}{MCNumber=d}{?={MCNumber=d}{MCNumber=d}}{MCNumber=d}{vector<ProtoBallState, std::allocator<ProtoBallState>>=^{ProtoBallState}^{ProtoBallState}{?=^{ProtoBallState}}}{shared_ptr<const pool::gameplay_randomisation_utils::RandomisationSnapshot>=^{RandomisationSnapshot}^{__shared_weak_count}}Bi}{vector<ProtoBallState, std::allocator<ProtoBallState>>=^{ProtoBallState}^{ProtoBallState}{?=^{ProtoBallState}}}BB{vector<BallRunnerProgress, std::allocator<BallRunnerProgress>>=^{BallRunnerProgress}^{BallRunnerProgress}{?=^{BallRunnerProgress}}}{vector<std::pair<unsigned int, BallClassification>, std::allocator<std::pair<unsigned int, BallClassification>>>=^v^v{?=^v}}I}}16@0:8
+  0x100012794 redriveMatchFromSnapshot:timeStamp: v32@0:8r^v16q24
+  0x100012de4 handleWindowResize v16@0:8
+  0x100012ed8 rebuildSceneForWindowResize v16@0:8
+  0x100013078 relayoutFullscreenOverlaySpritesForResize v16@0:8
+  0x100013164 captureCueInteractionState {CueInteractionState=BBBBBBBBB{MCNumber=d}}16@0:8
+  0x10001324c applyCueInteractionState: v24@0:8r^{CueInteractionState=BBBBBBBBB{MCNumber=d}}16
+  0x100013338 rebuildGoldenShotHeaderForResize v16@0:8
+  0x1000133c4 rebuildCreatorModeHUDForResize v16@0:8
+  0x100013444 rebuildBallsPottedPopupForResize v16@0:8
+  0x1000134c0 relayoutChatButtonForResize v16@0:8
+  0x10001351c relayoutSceneInPlaceForWindowResize v16@0:8
+  0x1000138b0 restoreGoldenShotHeaderPrizeWidget v16@0:8
+  0x100013d1c setGameClockPausedForWindowResize: v20@0:8B16
+  0x100013e10 rebuildTopBarClustersForResize v16@0:8
+  0x100013fc4 relayoutSpectatorForResize v16@0:8
+  0x100014010 rebuildSpectatorControlButtonsForResize v16@0:8
+  0x1000140d4 restoreVisualGuideClassificationForResize v16@0:8
+  0x10012eaac getStringFromGameState @16@0:8
+  0x10012eb50 rules ^v16@0:8
+  0x10012ebb4 init @16@0:8
+  0x10012f338 initializeStateMachine v16@0:8
+  0x10012f3a4 registerEvents v16@0:8
+  0x10012f60c tryToRegisterBallsHighlightDeactivationEvent v16@0:8
+  0x10012f760 dealloc v16@0:8
+  0x10012fb4c createFullscreenSprites v16@0:8
+  0x10012fc0c playAreaTopForCurrentWindow f16@0:8
+  0x10012fc8c hudHeightForCurrentWindow f16@0:8
+  0x10012fce4 layoutHudBackgroundForCurrentWindow v16@0:8
+  0x10012ff7c layoutStatesNodeForCurrentWindow v16@0:8
+  0x10012fff4 layoutChatButtonAroundIconFrame v16@0:8
+  0x1001300dc recreateCueAndCueBallControlForCurrentTable v16@0:8
+  0x100130144 attachPowerGaugeAndFineTuningRuler v16@0:8
+  0x10013019c onProductTransactionRequested v16@0:8
+  0x1001301a0 onEnter v16@0:8
+  0x100130274 onExit v16@0:8
+  0x1001302fc gameState i16@0:8
+  0x10013030c enterState: v24@0:8@16
+  0x100130340 leaveState: v24@0:8@16
+  0x100130374 enterFromStack: v24@0:8@16
+  0x1001303a8 leaveToStack: v24@0:8@16
+  0x1001303dc load v16@0:8
+  0x100130c90 resetBallsBackupMapFor8BallRack v16@0:8
+  0x100130d4c getPhotoY f16@0:8
+  0x100130d5c getOpponentCueId i16@0:8
+  0x100130d6c setIds v16@0:8
+  0x100130d84 enterChatMenu v16@0:8
+  0x100130f2c getTierTableForCurrentGameType r^v16@0:8
+  0x100130f94 setTierId:andTierCode: v32@0:8@16r^v24
+  0x100130fe8 resetTierData v16@0:8
+  0x100131028 clearTierData v16@0:8
+  0x100131088 unloadTableTextures v16@0:8
+  0x100131104 unload v16@0:8
+  0x100131670 fadeAndPerformSelector:forTarget:isFadeIn:animateFromStart: v40@0:8:16@24B32B36
+  0x1001317c4 killFade v16@0:8
+  0x100131808 powerGaugeLocationSettingChanged: v24@0:8@16
+  0x1001318a0 showFineTuningRulerSettingChanged: v24@0:8@16
+  0x100131944 onTuturialStartPopupDismiss v16@0:8
+  0x100131984 quitOngoingGameWithMatchInfo: v24@0:8@16
+  0x1001319d0 leaveGameByUserReason v16@0:8
+  0x1001319d8 leaveGameGoldenShot: v20@0:8C16
+  0x100131af0 leaveGame: v20@0:8C16
+  0x10013285c enterIngameSettings v16@0:8
+  0x1001328b0 exitIngameSettings v16@0:8
+  0x1001328b8 addedAsFriend: v24@0:8@16
+  0x1001328c0 enterIngameCueCollection: v20@0:8B16
+  0x100132960 exitIngameCueCollection v16@0:8
+  0x100132984 enableButtonsAfterMenuLeave v16@0:8
+  0x100132a18 checkChatButtonsAfterMenuLeave v16@0:8
+  0x100132ad0 isPocketNominateable: B24@0:8@16
+  0x100132b2c fadeShadowIn: v20@0:8f16
+  0x100132bc4 fadeShadowOut: v20@0:8f16
+  0x100132c4c getGameStateAsString: @20@0:8i16
+  0x100132c70 isPlayingStandardLocalGame B16@0:8
+  0x100132cc4 onUserCueChanged v16@0:8
+  0x100132d64 updateBatteryButton v16@0:8
+  0x100132dc8 updateCueStats: v24@0:8@16
+  0x100132ea8 updateCueTexture v16@0:8
+  0x100132f28 hasChargesLeft: B20@0:8i16
+  0x100132f78 applyCueStatsForShot:aim:spin: v28@0:8i16i20i24
+  0x100132f88 updateCueStatsAndVisualGuide v16@0:8
+  0x1001330c8 getSettingTag:controlMode: @28@0:8@16i24
+  0x1001330f8 saveControlMode v16@0:8
+  0x100133164 saveControlSettings: v20@0:8i16
+  0x1001337a0 loadControlMode v16@0:8
+  0x100133804 loadControlSettings: v20@0:8i16
+  0x100133ebc resetControlSettings v16@0:8
+  0x1001340c0 showUserProfile: v24@0:8@16
+  0x1001341a4 hideUserProfile v16@0:8
+  0x1001341ac hideUserAchievements v16@0:8
+  0x1001341b4 getPlayerDecalId I16@0:8
+  0x1001341ec getOpponentDecalId I16@0:8
+  0x1001341fc updateFeedbackMessages v16@0:8
+  0x1001343b0 cleanFeedbackMessages v16@0:8
+  0x1001344c4 throwFeedbackMessage: v24@0:8@16
+  0x1001347a0 cleanYouWinFeedbackEffect v16@0:8
+  0x1001347d4 cleanYouAreStripesFeedbackEffect v16@0:8
+  0x1001347e0 cleanYouAreSolidsFeedbackEffect v16@0:8
+  0x1001347ec cleanYouRanOutOfTimeFeedbackEffect v16@0:8
+  0x1001347f8 cleanFeedbackEffects v16@0:8
+  0x10013485c cleanBackgroundBlocks v16@0:8
+  0x100134960 throwYouWinParticles v16@0:8
+  0x100134b5c throwWinFeedbackEffectForNode: v24@0:8@16
+  0x100134e90 createStripesTextSprite @16@0:8
+  0x100134f08 createSolidsTextSprite @16@0:8
+  0x100134f80 throwYouAreStripesFeedbackEffect v16@0:8
+  0x100134fb0 throwYouAreSolidsFeedbackEffect v16@0:8
+  0x100134fe0 throwYouAreStripesFeedbackEffectOnWrongAim v16@0:8
+  0x100135010 throwYouAreSolidsFeedbackEffectOnWrongAim v16@0:8
+  0x100135040 killChatBubbles v16@0:8
+  0x100135080 showFreeChatBubbleForOpponent: v24@0:8@16
+  0x100135088 showChatBubbleForOpponent:isFreeMessage: v28@0:8@16B24
+  0x1001351a4 hideFreeChatBubbleForOpponent v16@0:8
+  0x1001351b8 showPendantOpponentChatMessage v16@0:8
+  0x100135364 chatFreeMessageCallback: v24@0:8@16
+  0x100135564 chatMessageCellCallback: v24@0:8@16
+  0x100135624 freeChatMessageCellCallback v16@0:8
+  0x100135640 chatButtonCallback: v24@0:8@16
+  0x100135804 showAndAnimateBatteryWithNoCharges: v20@0:8B16
+  0x100135840 showAndAnimateBatteryWithNoCharges:cueId: v24@0:8B16i20
+  0x1001359a8 setOufOfChargeSliderVisible:cueId: v24@0:8B16i20
+  0x100135a84 enableAllButtons: v20@0:8B16
+  0x100135af4 enableMenuButtons: v20@0:8B16
+  0x100135b54 hideAllPopups v16@0:8
+  0x100135c18 openInGameMenu v16@0:8
+  0x100135cd0 openCreatorModeChangeTablePopup v16@0:8
+  0x100135d54 openCreatorModeLoadCustomTablePopup v16@0:8
+  0x100135dd8 activateEnglishControlCallback v16@0:8
+  0x100135e10 englishControlOpenPosition {CGPoint=dd}16@0:8
+  0x100135eb8 englishControlDimArea {CGRect={CGPoint=dd}{CGSize=dd}}16@0:8
+  0x100135ed4 activateEnglishControl v16@0:8
+  0x100136138 deactivateEnglishControlCallback v16@0:8
+  0x10013631c deactivateEnglishControl: v20@0:8B16
+  0x100136550 deactivateEnglishControl v16@0:8
+  0x100136558 openEnglishControlFromCoordinate: v32@0:8{CGPoint=dd}16
+  0x1001365e0 activateCueControl v16@0:8
+  0x100136628 deactivateCueControl v16@0:8
+  0x100136670 activatePowerControl v16@0:8
+  0x100136684 deactivatePowerControl v16@0:8
+  0x100136698 createVisualCues v16@0:8
+  0x10013677c setActiveVisualCue v16@0:8
+  0x1001367f4 setShowCueBallTrajectory v16@0:8
+  0x100136858 openRechargeCue v16@0:8
+  0x100136914 setVisualBallControl v16@0:8
+  0x1001369a4 activateCueBallControl v16@0:8
+  0x100136a84 deactivateCueBallControl v16@0:8
+  0x100136bb0 addAngleAimEventToQueue: v24@0:8{MCNumber=d}16
+  0x100136bec addPowerAimEventToQueue: v24@0:8{MCNumber=d}16
+  0x100136c28 addEnglishAimEventToQueue: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x100136c64 addCueBallPositionAimEventToQueue: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x100136ca0 addNominatePocketAimEventToQueue: v20@0:8I16
+  0x100136cdc clearAimEvents v16@0:8
+  0x100136cec flushAimEvents v16@0:8
+  0x100136d3c aimChangedCallback: v24@0:8@16
+  0x100136dc0 powerChangedCallback: v24@0:8@16
+  0x100136e44 englishChangedCallback: v24@0:8@16
+  0x100136ec8 cueBallPositionChangedCallback: v24@0:8@16
+  0x100136f10 cueBallPositionFinishedAnimationCallback: v24@0:8@16
+  0x100136f44 deactivatePowerUps: v20@0:8B16
+  0x100136f9c showPopUp: v24@0:8@16
+  0x1001370a8 hidePopUp: v24@0:8@16
+  0x100137170 killPopUp: v24@0:8@16
+  0x1001371e8 killPopUpFromEntry: v24@0:8@16
+  0x100137210 hidePopUpFromEntry: v24@0:8@16
+  0x100137238 updateCurrentPopupPosition v16@0:8
+  0x100137290 getPopUpFromEntry: @24@0:8@16
+  0x1001372e4 showPopUpFromEntry: v24@0:8@16
+  0x100137530 isPottedBallsPopupShowable B16@0:8
+  0x100137590 shouldShowBallsPottedPopup B16@0:8
+  0x1001375f0 updatePopUps: v24@0:8d16
+  0x100137790 queueHasPopUpsWithTag: B20@0:8I16
+  0x10013788c removePopUpsFromQueue: v20@0:8i16
+  0x100137ac0 removePopUpsFromQueueByTag: v20@0:8I16
+  0x100137cac killPopUpsOnQueueByTag: v20@0:8I16
+  0x100137e98 killPopUpsOnQueue v16@0:8
+  0x100137f3c addFoulPopUpToQueue:opponentName:tag: v32@0:8i16@20I28
+  0x10013806c addFoulPopUpToQueue:opponentName: v28@0:8i16@20
+  0x100138074 addAchievementPopUpToQueue:tag: v28@0:8@16I24
+  0x1001380d0 addAchievementPopUpToQueue: v24@0:8@16
+  0x1001380d8 addAutoRechargePopUpToQueue: v24@0:8@16
+  0x1001380e0 addAutoRechargePopUpToQueue:tag: v28@0:8@16I24
+  0x10013813c addCreatorModeMoveBallsPopUpToQueue v16@0:8
+  0x100138198 removeCreatorModeMoveBallsPopupFromQueue v16@0:8
+  0x1001381a0 addMessagePopUpToQueue:titleFontSize:text:textFontSize:time:tag:allowSizeFallback:allowLargeHeight:iconTextureInfo: v68@0:8@16f24@28f36d40I48B52B56@60
+  0x1001382f0 addMessagePopUpToQueue:text:time:tag:allowSizeFallback:allowLargeHeight:iconTextureInfo: v60@0:8@16@24d32I40B44B48@52
+  0x100138300 addMessagePopUpToQueue:time:tag:allowSizeFallback:allowLargeHeight:iconTextureInfo: v52@0:8@16d24I32B36B40@44
+  0x10013831c addMessagePopUpToQueue:time:tag:allowSizeFallback:allowLargeHeight: v44@0:8@16d24I32B36B40
+  0x10013832c addMessagePopUpToQueue:time:tag: v36@0:8@16d24I32
+  0x100138338 addMessagePopUpToQueue:time:tag:iconTextureInfo: v44@0:8@16d24I32@36
+  0x100138348 addMessagePopUpToQueue: v24@0:8@16
+  0x10013835c onBackButtonPressed v16@0:8
+  0x10013851c onIngameBackButtonPressed v16@0:8
+  0x100138538 addBallsPopUpToQueue: v20@0:8I16
+  0x100138594 addBallsPopUpToQueue v16@0:8
+  0x10013859c applicationWillEnterForeground v16@0:8
+  0x100138670 closeGamePopUps v16@0:8
+  0x1001386bc cleanGame v16@0:8
+  0x100138b34 setupFineTuningRuler v16@0:8
+  0x100138bc8 getCoinsPrizeAmount I16@0:8
+  0x100138ce8 setUpGame v16@0:8
+  0x100138d70 setUpGameForReconnect v16@0:8
+  0x100138df8 setUpGameForResize v16@0:8
+  0x100138e80 setUpGameTimers v16@0:8
+  0x100138f0c setUpPocketNomination v16@0:8
+  0x1001392a8 setUpGameCallbacks v16@0:8
+  0x10013943c setUpGameWithSpritePaths:paths:isReconnect:isResize: v36@0:8B16r^v20B28B32
+  0x1001396f0 setCuesButtonAndBallRunnerPosition v16@0:8
+  0x100139764 startOfflineGame:restart: v24@0:8i16B20
+  0x100139b10 startOfflineGame: v20@0:8i16
+  0x100139b24 startHotSeatGame v16@0:8
+  0x100139b2c playAgainHotSeatGame v16@0:8
+  0x100139b38 startCreatorModeGame v16@0:8
+  0x100139b40 setEditorModeEnabled: v20@0:8B16
+  0x100139b84 startQuickFireGame v16@0:8
+  0x100139b8c startTutorial v16@0:8
+  0x100139cd4 getTableSpritesPaths: None
+  0x100139dbc fadeGoldenShotTableAssetsToTicketType: v20@0:8I16
+  0x100139e34 startGoldenShot: v20@0:8B16
+  0x10013a354 clearGoldenShotHeader v16@0:8
+  0x10013a3c0 resetGoldenShotHeader v16@0:8
+  0x10013a440 createGoldenShotHeader v16@0:8
+  0x10013a7cc getGoldenShotHeader @16@0:8
+  0x10013a7dc isPlayingLuckyShot B16@0:8
+  0x10013a830 isPlayingGoldenShot B16@0:8
+  0x10013a884 onGameplayTutorialFinished v16@0:8
+  0x10013a924 championshipGameInterrupted v16@0:8
+  0x10013a954 normalGameInterrupted v16@0:8
+  0x10013a984 tournamentGameInterrupted v16@0:8
+  0x10013a9b4 gameInterrupted v16@0:8
+  0x10013aa08 finishGameCallback v16@0:8
+  0x10013aa60 finishGameWithDelay:parameter: v32@0:8:16@24
+  0x10013aafc finishGameWithDelay v16@0:8
+  0x10013ab0c finishChampionshipGameWithDelay v16@0:8
+  0x10013ab1c finishWinStreakGameWithDelay: v24@0:8@16
+  0x10013ab2c finishChampionshipGame v16@0:8
+  0x10013ab5c finishWinStreakGame: v24@0:8@16
+  0x10013ab9c finishTournamentGame v16@0:8
+  0x10013abcc finishFinalTournamentGame v16@0:8
+  0x10013abfc showTournamentWinner v16@0:8
+  0x10013ac2c restartOfflineGameCallback v16@0:8
+  0x10013ac40 restartOfflineGame v16@0:8
+  0x10013acc4 disableControls v16@0:8
+  0x10013ad74 disableInput v16@0:8
+  0x10013adc4 enableInput v16@0:8
+  0x10013adfc enableInputForGoldenShotToastPopup v16@0:8
+  0x10013ae48 showVisualCueOnGoldenShotMode v16@0:8
+  0x10013b080 hideControls v16@0:8
+  0x10013b0f4 showPlayerInputs v16@0:8
+  0x10013b0fc showPlayerInputsWithTime: v24@0:8d16
+  0x10013b16c hidePlayerInputs v16@0:8
+  0x10013b174 hidePlayerInputsWithTime: v24@0:8d16
+  0x10013b1c0 showControlsForPlayingAfterNomination: v20@0:8B16
+  0x10013b328 showControlsForPlaying v16@0:8
+  0x10013b330 showControlsForSpectating v16@0:8
+  0x10013b338 showControlsForSpectating: v20@0:8B16
+  0x10013b4c0 paused B16@0:8
+  0x10013b4d0 setPaused: v20@0:8B16
+  0x10013b514 quickFireRule ^{QuickFireRule=^^?^{Ruleset}IIIddddIIIIfBBddIffffffddd}16@0:8
+  0x10013b578 quickFireTimeToStart d16@0:8
+  0x10013b58c showQuickFireRules v16@0:8
+  0x10013b594 showCuesCollection: v20@0:8B16
+  0x10013b66c showAchievementList: v20@0:8B16
+  0x10013b86c openCuesCollection v16@0:8
+  0x10013b8f4 rechargeCue: v24@0:8@16
+  0x10013b998 useAnywayAndTurnAutoChargeOff v16@0:8
+  0x10013b9e4 turnAutoChargeOffForSelectedCue v16@0:8
+  0x10013ba80 isCueInIgnoreOutOfCharge: B24@0:8@16
+  0x10013ba90 addCueToIgnoreOutOfCharge: v24@0:8@16
+  0x10013bad4 removeCueFromIgnoreOutOfCharge: v24@0:8@16
+  0x10013bb18 isStandard9BallOrGoldenShot B16@0:8
+  0x10013bb68 updatePlayerBallsHighlightOnTurnStart: v20@0:8B16
+  0x10013bd70 isVisualGuidePointingToObjectBall B16@0:8
+  0x10013bde8 shouldShowTeamAssigmentBallsHighlight B16@0:8
+  0x10013be50 updateBallsHighlight: v24@0:8d16
+  0x10013bf6c isVisualGuidePointingToWrongBallClassification: B20@0:8i16
+  0x10013bff0 updatePlayerBallsHighlightOnFirstMatch v16@0:8
+  0x10013c24c updatePlayerBallsHighlightOnWrongAim: v24@0:8d16
+  0x10013c36c deactivateBallsHighlightOnWrongAim v16@0:8
+  0x10013c3b0 setPlayer:name:rating:league:challenge:selectedAvatarID: v48@0:8@16@24I32I36B40i44
+  0x10013c480 setPlayer:name:rating:league:challenge:selectedAvatarID:cueCollectionRank:medalProductId: v76@0:8@16@24I32I36B40i44I48{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}52
+  0x10013c59c setOpponent:name:rating:league:selectedAvatarID: v44@0:8@16@24I32I36i40
+  0x10013c674 setOpponent:name:rating:league:selectedAvatarID:selectedDecalID:cueCollectionRank:medalProductId: v76@0:8@16@24I32I36i40I44I48{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}52
+  0x10013c7a4 setOpponent:name:rating:league:selectedAvatarID:selectedDecalID:cueCollectionRank:medalProductId:alias: v84@0:8@16@24I32I36i40I44I48{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}52r^v76
+  0x10013c948 isGameStarting B16@0:8
+  0x10013c974 isGameStarted B16@0:8
+  0x10013c9a0 isWinnerDefined B16@0:8
+  0x10013c9cc isOnChampionship B16@0:8
+  0x10013c9dc isOnShowdown B16@0:8
+  0x10013c9f4 isOnTutorial B16@0:8
+  0x10013ca04 isOnQuickFireGame B16@0:8
+  0x10013ca14 isOnOfflineGame B16@0:8
+  0x10013ca24 isOnStandardLocalGame B16@0:8
+  0x10013ca34 isOnCreatorModeGame B16@0:8
+  0x10013ca4c isOnCreatorModeWithSharedTableNotLoaded B16@0:8
+  0x10013cac4 isOnLocalGame B16@0:8
+  0x10013cad4 isOnTournamentGame B16@0:8
+  0x10013cae4 isOnPlayerMatch B16@0:8
+  0x10013caf4 isOnPracticeGame B16@0:8
+  0x10013cb04 isOnTwoPlayerGame B16@0:8
+  0x10013cb14 isOnNetworkedGame B16@0:8
+  0x10013cb24 isOnTournamentEighthFinalGameMode B16@0:8
+  0x10013cb34 isOnTournamentQuarterFinalGameMode B16@0:8
+  0x10013cb44 isOnTournamentSemiFinalGameMode B16@0:8
+  0x10013cb54 isOnTournamentFinalGameMode B16@0:8
+  0x10013cb64 isOnAllInGame B16@0:8
+  0x10013cb74 isOnAdvantageGameMode B16@0:8
+  0x10013cb84 isOnAllInOrAdvantageGameMode B16@0:8
+  0x10013cbbc isOnGoldenShotMode B16@0:8
+  0x10013cbcc isOnWinStreakGame B16@0:8
+  0x10013cbdc isOnShowdownGame B16@0:8
+  0x10013cbec isWaitingForPlayerShot B16@0:8
+  0x10013cc14 isOnInvitableTournament B16@0:8
+  0x10013cc84 addPlayers v16@0:8
+  0x10013cd30 onNoGuidelinesOfflineCallback: v24@0:8@16
+  0x10013cdb4 backupCreatorModeGameData v16@0:8
+  0x10013cddc canRewindCreatorModeToLastShot B16@0:8
+  0x10013cde8 rewindCreatorModeToLastShot v16@0:8
+  0x10013ce24 setCanRewindCreatorModeToLastShot: v20@0:8B16
+  0x10013ce3c getEncodedCreatorModeTable {basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}16@0:8
+  0x10013d188 shareCreatorModeTable v16@0:8
+  0x10013d338 backupGameData v16@0:8
+  0x10013d5c8 getBallRewindDataWithNumber:removeFromTableIfNotFound: ^{BallRewindDataDTO=II{?={MCNumber=d}{MCNumber=d}}{?={MCNumber=d}{MCNumber=d}}{?={MCNumber=d}{MCNumber=d}{MCNumber=d}}i{kmMat4=[16f]}}24@0:8I16B20
+  0x10013d674 getBallRewindDataOnCreatorModeWithNumber:removeFromTableIfNotFound: ^{BallRewindDataDTO=II{?={MCNumber=d}{MCNumber=d}}{?={MCNumber=d}{MCNumber=d}}{?={MCNumber=d}{MCNumber=d}{MCNumber=d}}i{kmMat4=[16f]}}24@0:8I16B20
+  0x10013d760 restoreGameData v16@0:8
+  0x10013dacc restoreBallsPottedPopupData v16@0:8
+  0x10013dc18 resetAim: v20@0:8B16
+  0x10013df58 resetAim v16@0:8
+  0x10013df60 ballPottedCallback: v24@0:8@16
+  0x10013e074 canActivateCushions:withBallClassification: B24@0:8i16i20
+  0x10013e0c0 isOnCushionMode: B20@0:8i16
+  0x10013e0d0 nominatePocket: B20@0:8I16
+  0x10013e0d8 nominatePocket:fromLoading: B24@0:8I16B20
+  0x10013e304 enqueueCushionShotDescriptionPopupWithText:state: v28@0:8@16i24
+  0x10013e394 disablePocketNominationButtons v16@0:8
+  0x10013e480 enablePocketNominationButtons v16@0:8
+  0x10013e56c pocketNominationCallback: v24@0:8@16
+  0x10013e5d0 setupPocketNominationTouchArea v16@0:8
+  0x10013e968 addRemainingBallSetToPlayer:classification: v28@0:8@16i24
+  0x10013eac0 removePocketedBallsFromRemaining: v24@0:8@16
+  0x10013eb74 updateRemainingBalls v16@0:8
+  0x10013ed84 getNumberOfPottedBalls I16@0:8
+  0x10013eea0 updateFromBackground: v24@0:8d16
+  0x10013ef28 throwTeamAssignment: v20@0:8i16
+  0x10013ef44 throwTeamAssignmentOnWrongAim: v20@0:8i16
+  0x10013ef60 checkAnimationEnd B16@0:8
+  0x10013f3e8 validateAndUpdateClassifications: v24@0:8^{ClassificationHelper=iiii}16
+  0x10013f494 validateBallClassificationForPlayer:andOpponent: v24@0:8i16i20
+  0x10013f498 processShotInRules v16@0:8
+  0x10013f4c8 updateBallAssignment: v24@0:8r^{ClassificationHelper=iiii}16
+  0x10013f570 tryThrowTeamAssignmentAndUpdateHighlights:classification: v28@0:8i16r^{ClassificationHelper=iiii}20
+  0x10013f778 updateBallsPotted v16@0:8
+  0x10013f81c tryProcessDelayedUserInfoUpdate v16@0:8
+  0x10013f86c getUsedCushionBallText @16@0:8
+  0x10013f8f4 checkAnimationEndQuickFire B16@0:8
+  0x10013f990 updateQuickFire:remainingTime: v32@0:8d16d24
+  0x10013fb64 update: v24@0:8d16
+  0x1001400a8 updateMembers: v24@0:8d16
+  0x10014020c setUpTutorialUI v16@0:8
+  0x10014022c updateTutorial: v20@0:8f16
+  0x10014023c enterStateUninitialized v16@0:8
+  0x100140250 enterStateWaiting v16@0:8
+  0x100140270 enterStateRacking v16@0:8
+  0x1001403ac updateObjectBallAnimationType v16@0:8
+  0x100140464 enterStateWaitingGameStart v16@0:8
+  0x1001404c8 setStartState v16@0:8
+  0x100140594 enterStatePlayerTurn v16@0:8
+  0x100140ce0 playerShotAction: v24@0:8^v16
+  0x100140cf0 opponentShotAction: v24@0:8^v16
+  0x100140d00 enterStateWaitingPlayerAnimationEnd v16@0:8
+  0x100140d50 enterStateWaitingShotOutcome v16@0:8
+  0x100140d54 enterStateOpponentTurn v16@0:8
+  0x100141300 enqueuePlayerNominatePocketPopup v16@0:8
+  0x100141418 enterStateWaitingOpponentAnimationEnd v16@0:8
+  0x100141468 getMenuZOrder q16@0:8
+  0x1001414dc enterStatePlayerWin v16@0:8
+  0x10014172c enterStateOpponentWin v16@0:8
+  0x1001418d0 enterStateGetReady v16@0:8
+  0x1001419a4 enterStateGameOver v16@0:8
+  0x1001419e8 isPlayerTurn B16@0:8
+  0x100141a10 isOpponentTurn B16@0:8
+  0x100141a38 isOnStateOpponentTurnOrJustLeftIt B16@0:8
+  0x100141a50 setDefaultMetadata v16@0:8
+  0x100141b98 updateGameType:tierCode:tierId: B36@0:8r^v16r^v24i32
+  0x100141d60 updateGameMetaData:andRandomSeed:fromGameRecovery: B32@0:8r^v16I24B28
+  0x100142250 updateTotalGameTime: v24@0:8r^v16
+  0x10014235c sendQuitIfOnOfflineGame B16@0:8
+  0x10014239c setOfflineOpponentCue: v24@0:8r^{CueParameters={CueParametersData={CueStats=IIII}{CueSeenState=iiB}{CueInfo=iiiiiB}iiBB}}16
+  0x100142428 updateVisualOpponentCue v16@0:8
+  0x100142464 saveMatchIdIntoUserDefaults v16@0:8
+  0x100142598 saveShotIdInUserDefaults v16@0:8
+  0x100142638 saveStoredCuesInUserDefaults v16@0:8
+  0x1001426f4 getMatchIdFromUserDefaults r^v16@0:8
+  0x100142724 getShotIdFromUserDefaults i16@0:8
+  0x100142750 getCuesUsedFromUserDefaults r^v16@0:8
+  0x100142798 removeMatchInfoFromUserDefaults v16@0:8
+  0x1001427e4 validateMatchInfoRecoveryData v16@0:8
+  0x100142a50 getCuesUsedInShots r^v16@0:8
+  0x100142a94 tryAddCueToCuesUsed v16@0:8
+  0x100142b90 networkEventSessionState: v24@0:8r^v16
+  0x100143e64 restoreTableState: v24@0:8r^v16
+  0x100143e90 networkEventDisconnected: v24@0:8r^v16
+  0x100143f3c networkEventUserInfoUpdate: v24@0:8r^v16
+  0x100143fc0 setLastSelectedTier v16@0:8
+  0x1001440d8 updateHasPlayedMatchByTierSelector v16@0:8
+  0x1001441dc hasPlayedTierSelector: B24@0:8@16
+  0x1001442b8 clearHasPlayedMatchInfo v16@0:8
+  0x1001442c8 networkEventGameStarting: v24@0:8r^v16
+  0x1001449c4 resetGameVariables v16@0:8
+  0x100144ac4 setHudDefaultAvatars v16@0:8
+  0x100144afc networkEventGameStarted: v24@0:8r^v16
+  0x10014539c gameStartedInitializations: v24@0:8r^v16
+  0x100145418 gameStartedNextStateSetting: v24@0:8r^v16
+  0x1001454d0 fillMatchInfoFromGameEnded:matchInfo: v32@0:8r^v16@24
+  0x100145648 fillMatchInfoFromTournamentEnded:matchInfo: v32@0:8r^v16@24
+  0x100145710 fillMatchInfoWithUserInfoUpdates:matchInfo: v48@0:8{RepeatedPtrField<user_info_update>=^^viii}16@40
+  0x100145d80 didRingWinProgressionChanged: B72@0:8{user_tier_stats=^^?{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}[1I]i^vI}16
+  0x100145e00 fillMatchInfoFromCommonEndedData:matchInfo: v32@0:8r^v16@24
+  0x100146158 fillMatchInfo:withPointsUpdate: v104@0:8@16{user_info_update=^^?{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}[1I]iiiQii(IdUnion=i^v^v)[1I]}24
+  0x1001461b8 fillMatchInfo:withRankUpdate: v104@0:8@16{user_info_update=^^?{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}[1I]iiiQii(IdUnion=i^v^v)[1I]}24
+  0x100146218 networkEventGameEnded: v24@0:8r^v16
+  0x100146e6c tryUpdateRulesFromGameEnded: v24@0:8r^v16
+  0x10014704c trySavingAwardedVictoryBoxDrop:matchInfo: v32@0:8r^v16@24
+  0x100147154 handlePromoNextTier v16@0:8
+  0x1001476a8 handlePromoLostAllIn v16@0:8
+  0x10014776c handlePromoTierLost v16@0:8
+  0x10014777c handlePromoTierLost: v24@0:8r^v16
+  0x100148248 getTournamentRoundName @16@0:8
+  0x100148290 getTournamentPhaseName @16@0:8
+  0x1001482f8 postMatchFinishedEvents:didLeaveMatch: v28@0:8@16B24
+  0x1001492e4 postPromoEventList: v24@0:8@16
+  0x100149400 networkEventTournamentState: v24@0:8r^v16
+  0x1001494c8 networkEventTournamentEnded: v24@0:8r^v16
+  0x100149830 setSelfOnFinalTournamentWinMatchInfo:matchData:userWon:isUserPlayerA: @40@0:8r^v16r^v24B32B36
+  0x1001499dc setOtherPlayersTournamentWinMatchInfo:matchData: v32@0:8r^v16r^v24
+  0x100149da8 scoreUserTournamentFinal:isInvitableTournament:matchInfo: v32@0:8B16B20@24
+  0x100149fc4 tryLeaveMatchAfterTournamentEnded: v20@0:8B16
+  0x100149ff0 leaveMatchAfterTournamentEnded: v20@0:8B16
+  0x10014a05c getPlayerCueCollectionRankFromMatchData:andIsPlayerWinner: I28@0:8r^v16B24
+  0x10014a08c getOpponentCueCollectionRankFromMatchData:andIsPlayerWinner: I28@0:8r^v16B24
+  0x10014a0bc networkEventAnimateShot: v24@0:8r^v16
+  0x10014a140 networkEventAimEvents: v24@0:8r^v16
+  0x10014a39c getNumberOfValidPottedBallsInTable I16@0:8
+  0x10014a4d4 verifyPottedBallsEvent v16@0:8
+  0x10014a588 processPottedBalls v16@0:8
+  0x10014a60c resetInARowPottedBalls v16@0:8
+  0x10014a668 tryTriggerTournamentWinAchievement v16@0:8
+  0x10014a764 networkEventShotOutcome: v24@0:8r^v16
+  0x10014b16c updateBallHighlightFlags v16@0:8
+  0x10014b294 forceUpdateBallHighlights v16@0:8
+  0x10014b2bc updateBallProperties: v20@0:8i16
+  0x10014b394 tryAddBallOverLimitAndGrab:classification:position: B40@0:8I16i20{CGPoint=dd}24
+  0x10014b5fc networkEventCueChargeAutoUpdate: v24@0:8r^v16
+  0x10014b7a8 networkEventEnterGameQueueResult: v24@0:8r^v16
+  0x10014b7ac networkEventUserInfo: v24@0:8r^v16
+  0x10014b7f4 handleCueList: v24@0:8r^v16
+  0x10014b878 networkEventChatMessage: v24@0:8r^v16
+  0x10014b904 reportChatMessageReceivedWithMessageId: v24@0:8@16
+  0x10014ba58 reportMatchIllegalShotsWithFoulReason:isUserShot: v24@0:8i16B20
+  0x10014bbe4 networkEventFreeChatMessage: v24@0:8r^v16
+  0x10014bd6c networkEventPang: v24@0:8r^v16
+  0x10014bd94 networkEventOpponentSelectedCue: v24@0:8r^v16
+  0x10014be20 networkEventUserAchievementList: v24@0:8r^v16
+  0x10014be94 resetInput v16@0:8
+  0x10014bf14 ccTouchBegan: B24@0:8@16
+  0x10014bf58 ccTouchesBegan: v24@0:8@16
+  0x10014c74c getInteractibleNodesToMove {vector<CCNode *, std::allocator<CCNode *>>=^@^@{?=^@}}16@0:8
+  0x10014c7d0 ccTouchMoved: v24@0:8@16
+  0x10014c844 ccTouchesMoved: v24@0:8@16
+  0x10014c948 isInGamePopUp B16@0:8
+  0x10014c958 ccTouchEnded: v24@0:8@16
+  0x10014c994 ccTouchesEnded: v24@0:8@16
+  0x10014cbbc ccTouchCancelled: v24@0:8@16
+  0x10014cbf8 ccTouchesCancelled: v24@0:8@16
+  0x10014cc88 isHudMenuActive B16@0:8
+  0x10014cca4 showLeaveGameConfirmationPopup v16@0:8
+  0x10014cce0 hideLeaveGameConfirmationPopup v16@0:8
+  0x10014cd08 canMoveBalls B16@0:8
+  0x10014cd18 getStringFromPreviousMenuState @16@0:8
+  0x10014cd4c pushNextMenuState: v20@0:8i16
+  0x10014cd54 pushNextMenuState:withConditionBlock: v28@0:8i16@?20
+  0x10014cd60 pushNextMenuState:withScene: v28@0:8i16@20
+  0x10014cd74 pushNextMenuState:withScene:withConditionBlock: v36@0:8i16@20@?28
+  0x10014cec0 popMenuState v16@0:8
+  0x10014cef0 popMenuState: v20@0:8i16
+  0x10014cef8 popMenuState:withScene: v28@0:8i16@20
+  0x10014cfbc isStatePending: B20@0:8i16
+  0x10014d008 isStateOnStack: B20@0:8i16
+  0x10014d01c isStateBelowTop: B20@0:8i16
+  0x10014d028 isStateAtDepth:stateId: B24@0:8I16i20
+  0x10014d068 refreshStates v16@0:8
+  0x10014d078 enteredBackground v16@0:8
+  0x10014d124 releaseTutorialController v16@0:8
+  0x10014d170 releaseTutorialControllerAsync v16@0:8
+  0x10014d1a4 enteredForeground v16@0:8
+  0x10014d2a0 pendingList @16@0:8
+  0x10014d2b0 cleanParametersForState: v20@0:8i16
+  0x10014d2c4 setParameter:withKey:forState: v36@0:8@16@24i32
+  0x10014d2e8 setParameters:withKeys:forState: v36@0:8@16@24i32
+  0x10014d2fc setParametersWithObjectsAndKeys:forState: v28@0:8@16i24
+  0x10014d310 getParametersForState: @20@0:8i16
+  0x10014d324 getParameter:forState: @28@0:8@16i24
+  0x10014d338 getMenuStateId i16@0:8
+  0x10014d358 getMenu: @20@0:8i16
+  0x10014d360 getMenu:reset: @24@0:8i16B20
+  0x10014d374 getMenuStateIdAtStackDepth: i20@0:8I16
+  0x10014d398 getMenuStateAtStackDepth: @20@0:8I16
+  0x10014d3ac getMenuStateInstance: @20@0:8i16
+  0x10014d3c0 getMenuStateInstanceForInstanceId: @24@0:8Q16
+  0x10014d3d0 getMenuStateManager @16@0:8
+  0x10014d3e0 gameStateID i16@0:8
+  0x10014d3f0 getCurrentPlayer @16@0:8
+  0x10014d430 getMCMenuStateManager @16@0:8
+  0x10014d440 getStatesBaseNode @16@0:8
+  0x10014d450 newMenuState: @24@0:8Q16
+  0x10014d47c destroyMenuState: v24@0:8@16
+  0x10014d4a8 willEnterState:fromStack: v28@0:8Q16B24
+  0x10014d4dc didEnterState:fromStack: v28@0:8Q16B24
+  0x10014d6f8 willLeaveState:toStack: v28@0:8Q16B24
+  0x10014d74c didLeaveState:toStack: v28@0:8Q16B24
+  0x10014d750 willRefreshState: v24@0:8Q16
+  0x10014d754 didRefreshState: v24@0:8Q16
+  0x10014d758 getTable @16@0:8
+  0x10014d770 retrieveBallPositionOnCounterForNumber: {CGPoint=dd}20@0:8I16
+  0x10014d780 shouldShowIsYourTurnWarningLabel B16@0:8
+  0x10014d80c createIsYourTurnLabel v16@0:8
+  0x10014d8e8 runIsYourTurnAnimation v16@0:8
+  0x10014dab4 stopIsYourTurnAnimation v16@0:8
+  0x10014db04 showFreeChatKeyboard v16@0:8
+  0x10014db6c chatEntered: v24@0:8@16
+  0x10014db90 keyboardHeightChanged: v20@0:8f16
+  0x10014dc68 onDismissed v16@0:8
+  0x10014dca4 is9BallGame B16@0:8
+  0x10014dcc8 onUserInfoAvailableAfterReconnect: v24@0:8@16
+  0x10014dd38 updateScoreTally v16@0:8
+  0x10014de2c runDeferredReconnectSetup v16@0:8
+  0x10014df60 registerUserInfoObserverIfNeeded v16@0:8
+  0x10014dfdc enableFreeChatButton v16@0:8
+  0x10014e154 getInGameBackButton @16@0:8
+  0x10014e174 clearGameInit v16@0:8
+  0x10014e1b8 initializePopUps v16@0:8
+  0x10014e2b0 setupTeamAssignedAnimation:selector: v32@0:8@16:24
+  0x10014e538 setupTeamAssignedAnimationOnWrongAim:selector: v32@0:8@16:24
+  0x10014e788 retrieveNominatedPocket: v24@0:8r^v16
+  0x10014e870 activateHighlightOnAllBalls v16@0:8
+  0x10014e880 deactivateHighlightOnAllBalls v16@0:8
+  0x10014e890 oldStateManager @16@0:8
+  0x10014e8a0 tierID @16@0:8
+  0x10014e8b0 tierCode r^v16@0:8
+  0x10014e8c0 hasStartedMenuState B16@0:8
+  0x10014e8d0 setHasStartedMenuState: v20@0:8B16
+  0x10014e8e0 delayedOutOfChargeSlider B16@0:8
+  0x10014e8f0 setDelayedOutOfChargeSlider: v20@0:8B16
+  0x10014e900 chatButtonDisabled @16@0:8
+  0x10014e910 tutorialController @16@0:8
+  0x10014e920 delayedCueAutoRechargeId i16@0:8
+  0x10014e930 setDelayedCueAutoRechargeId: v20@0:8i16
+  0x10014e940 visualCueBallControlInputIsActive B16@0:8
+  0x10014e950 table @16@0:8
+  0x10014e960 visualEnglishControlIsActive B16@0:8
+  0x10014e970 visualCue @16@0:8
+  0x10014e980 fineTuningRuler @16@0:8
+  0x10014e990 visualEnglishControl @16@0:8
+  0x10014e9a0 visualCueBallControl @16@0:8
+  0x10014e9b0 gameHUD @16@0:8
+  0x10014e9c0 chatButton @16@0:8
+  0x10014e9d0 isInSpectatorMode B16@0:8
+  0x10014e9e0 gameMode i16@0:8
+  0x10014e9f0 currentShotId I16@0:8
+  0x10014ea00 matchId @16@0:8
+  0x10014ea10 tournamentPot {optional<unsigned int>=(?=cI)B}16@0:8
+  0x10014ea20 tournamentRunnerUpPot {optional<unsigned int>=(?=cI)B}16@0:8
+  0x10014ea30 player @16@0:8
+  0x10014ea40 opponent @16@0:8
+  0x10014ea50 opponentCueList @16@0:8
+  0x10014ea60 opponentAchievementList @16@0:8
+  0x10014ea70 appStoreWarningPopUp @16@0:8
+  0x10014ea80 isChallenge B16@0:8
+  0x10014ea90 hideGuidelinesMode B16@0:8
+  0x10014eaa0 tournamentRound i16@0:8
+  0x10014eab0 setTournamentRound: v20@0:8i16
+  0x10014eac0 forceClearBalls B16@0:8
+  0x10014ead0 setForceClearBalls: v20@0:8B16
+  0x10014eae0 forceNominatePocketMode i16@0:8
+  0x10014eaf0 setForceNominatePocketMode: v20@0:8i16
+  0x10014eb00 forceTableState i16@0:8
+  0x10014eb10 setForceTableState: v20@0:8i16
+  0x10014eb20 numMatchesPlayed I16@0:8
+  0x10014eb30 setNumMatchesPlayed: v20@0:8I16
+  0x10014eb40 hudHeight f16@0:8
+  0x10014eb50 setHudHeight: v20@0:8f16
+  0x10014eb60 .cxx_destruct v16@0:8
+  0x10014ec64 .cxx_construct @16@0:8
+===== VisualCue super=CCNode addr=0x1048003c8 =====
+IVARS
+  0x8000003e0 mTable : @"Table"
+  0x3e8 mVisualGuide : ^v
+  0xc000003f0 mPower : {MCNumber="mValue"d}
+  0x3f8 _touchesWith0AngleDistance : i
+  0xd000003fc mPowerMode : B
+  0xe000003fd mAngleSliderLeftMode : B
+  0xf000003fe mAngleSliderRightMode : B
+  0x3ff mEnabled : B
+  0x100000400 mInputActive : B
+  0x200000401 _powerControlActive : B
+  0x500000402 mGhostMode : B
+  0x400000403 mPowerSliderCancelEnabled : B
+  0x700000404 mInputStart : B
+  0x405 _aimEnabled : B
+  0x800000406 _firstTouchMoveDelayed : B
+  0x900000407 mFirstTouchMove : B
+  0x800000408 _filteredFirstInput : B
+  0x409 mWaitingForMode : B
+  0x800000410 mWaitingModeStartPoint : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x420 mInitialTouchPointInPowerBar : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x430 mPreviousTouchPoint : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x440 mPowerVector : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x450 mPreviousAngle : {MCNumber="mValue"d}
+  0x800000458 mCurrentPowerOffset : {MCNumber="mValue"d}
+  0x460 mPowerSliderVisible : B
+  0x800000468 mPowerSliderInputStartBottomLeft : {CGPoint="x"d"y"d}
+  0x800000478 mPowerSliderInputStartTopRight : {CGPoint="x"d"y"d}
+  0x800000488 mPowerSliderInputCancelBottomLeft : {CGPoint="x"d"y"d}
+  0x498 mPowerSliderInputCancelTopRight : {CGPoint="x"d"y"d}
+  0x4a8 mControlMode : i
+  0x4b0 mMaxAngleForPowerMode : {MCNumber="mValue"d}
+  0x4b8 mMaxCuePowerOffset : {MCNumber="mValue"d}
+  0x8000004c0 mDistanceFromTip : {MCNumber="mValue"d}
+  0x4c8 mMinDistanceForDecisionSQ : {MCNumber="mValue"d}
+  0x4d0 mInputActionDelay : {MCNumber="mValue"d}
+  0x8000004d8 mAngleSpeedMultiplier : {MCNumber="mValue"d}
+  0x8000004e0 mAngleSpeedOnBallMultiplier : {MCNumber="mValue"d}
+  0x4e8 mConstantAngleSpeedEnabled : B
+  0x4000004f0 mConstantAngleSpeedFactor : {MCNumber="mValue"d}
+  0x8000004f8 mStartAimAtInputPoint : B
+  0x800000500 mAngleSpeedModifierNeutralDistance : {MCNumber="mValue"d}
+  0x508 mAngleSpeedModifierNeutralLength : {MCNumber="mValue"d}
+  0x510 mAngleSpeedModifierMaxDistance : {MCNumber="mValue"d}
+  0x518 mAngleSpeedModifierNeutralDistances : {MCNumber="mValue"d}
+  0x100000520 mAngleSpeedModifierLargerDistances : {MCNumber="mValue"d}
+  0x528 mAngleSpeedModifierSmallerDistances : {MCNumber="mValue"d}
+  0x800000530 mAngleSpeedModifierLargeSwipe : {MCNumber="mValue"d}
+  0x538 mAngleSpeedModifierLargeSwipeDistance : {MCNumber="mValue"d}
+  0x800000540 mAngleSpeedModifierLargerDistancesInterpolationEnabled : B
+  0x800000541 mAngleSpeedModifierSmallerDistancesInterpolationEnabled : B
+  0x542 mAngleSpeedModifierUseAimDistanceEnabled : B
+  0x200000543 mAngleSpeedModifierEnabled : B
+  0x900000544 mDrawMultiplierRanges : B
+  0x548 _cueWidget : @"CueWidget"
+  0x800000550 _powerBarView : @"GamePowerBarView<FTUEHighlightNodeProtocol>"
+  0x800000558 mTargetOpacity : C
+  0x800000560 mCurrentTouches : @"NSMutableArray"
+  0x568 mNumCurrentTouches : Q
+  0x800000570 mTouchesMovedOnce : B
+  0x578 mDelayedInputActions : @"NSMutableArray"
+  0x800000580 mDelayedInputActionsToDelete : @"NSMutableArray"
+  0x588 mTimeStampCounter : {MCNumber="mValue"d}
+  0x800000590 mInputInDirectionOfBall : B
+  0x800000598 mPreviousDirection : {MCNumber="mValue"d}
+  0x3000005a0 mPreviousInputDirectionSamplingList : {vector<MCNumber, std::allocator<MCNumber>>="__begin_"^{MCNumber}"__end_"^{MCNumber}""{?="__cap_"^{MCNumber}}}
+  0x5b8 mKeepPreviousDirectionOnInverseDirectionOfBall : B
+  0x5c0 mDirectionOfBallVector : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x5d0 mDirectionOfBallLeftLimitPoint : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x8000005e0 mDirectionOfBallRightLimitPoint : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x8000005f0 mDirectionOfBallRotationPoint : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x600000600 mDirectionOfBallSamplingPointList : {vector<MCNumberPoint, std::allocator<MCNumberPoint>>="__begin_"^{?}"__end_"^{?}""{?="__cap_"^{?}}}
+  0x800000618 mDrawInputInDirectionOfBall : B
+  0x800000619 mDrawPowerSliderAreas : B
+  0x800000620 mAimAngleChangedCallback : @"Callback"
+  0x800000628 mPowerChangedCallback : @"Callback"
+  0x800000630 mAnimateAimAngleTime : {MCNumber="mValue"d}
+  0x800000638 mAnimateAimAngleSpeed : {MCNumber="mValue"d}
+  0x640 mAnimateAimAngleTarget : {MCNumber="mValue"d}
+  0x648 mAnimatePowerTime : {MCNumber="mValue"d}
+  0x650 mAnimatePowerSpeed : {MCNumber="mValue"d}
+  0x800000658 mAnimatePowerTarget : {MCNumber="mValue"d}
+  0x800000660 mUserSensitivity : {MCNumber="mValue"d}
+  0x800000668 mTapToAimRemainingTime : d
+  0x300000670 mWaitingForTapToAim : B
+  0x678 mStartTouchPoint : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x800000688 mCurrentAngleMultiplier : {MCNumber="mValue"d}
+  0x400000690 mHideGuidelinesMode : B
+  0x800000694 mMouseEventId : I
+  0x800000698 _visiblePosition : {CGPoint="x"d"y"d}
+  0x6a8 _hiddenPosition : {CGPoint="x"d"y"d}
+  0xc000006b8 _visibleScaleX : f
+  0x6bc _visibleScaleY : f
+  0x8000006c0 _visibleRotation : f
+  0x8000006c8 _startArea : {CGRect="origin"{CGPoint="x"d"y"d}"size"{CGSize="width"d"height"d}}
+  0x8000006e8 _cancelArea : {CGRect="origin"{CGPoint="x"d"y"d}"size"{CGSize="width"d"height"d}}
+  0x708 _xHorizontalOffset : d
+  0x800000710 _horizontalOffsetSet : B
+  0x718 mDrawObject : @"MCDrawObject"
+METHODS
+  0x1001f3934 initWithTable: @24@0:8@16
+  0x1001f3e7c dealloc v16@0:8
+  0x1001f3f7c onEnter v16@0:8
+  0x1001f3ff8 onExit v16@0:8
+  0x1001f4060 stopAnimations v16@0:8
+  0x1001f4070 updatePowerSliderPosition:hiddenPosition: v32@0:8^{CGPoint=dd}16^{CGPoint=dd}24
+  0x1001f4188 setPowerGaugePositionFromView: v24@0:8@16
+  0x1001f42e0 setPowerSliderProgress: v20@0:8f16
+  0x1001f42f0 updatePowerSliderPosition v16@0:8
+  0x1001f4324 showPowerSlider:withTime: v28@0:8B16d20
+  0x1001f4434 showPowerSlider: v20@0:8B16
+  0x1001f443c hasMinimumPowerRatio B16@0:8
+  0x1001f4480 updateUserSensitivity v16@0:8
+  0x1001f44cc maxCuePowerOffset {MCNumber=d}16@0:8
+  0x1001f45a0 distanceFromTip {MCNumber=d}16@0:8
+  0x1001f4674 setCueWidgetWithCueId:cueLevel: v24@0:8i16i20
+  0x1001f467c setCueWidgetWithCueId:cueLevel:forOpponent: v28@0:8i16i20B24
+  0x1001f4848 removeCueTexture v16@0:8
+  0x1001f4880 fadeCueSprite:opacity: v28@0:8@16C24
+  0x1001f49f8 updateCue v16@0:8
+  0x1001f4cec updatePowerGaugeCue: v20@0:8f16
+  0x1001f4d34 aimAngle {MCNumber=d}16@0:8
+  0x1001f4d44 setAimAngle: v24@0:8{MCNumber=d}16
+  0x1001f4d8c setPower: v24@0:8{MCNumber=d}16
+  0x1001f4e00 setEnabled: v20@0:8B16
+  0x1001f4e4c setGhostMode: v20@0:8B16
+  0x1001f4e8c setHideGuidelinesMode: v20@0:8B16
+  0x1001f4ea0 hideGuidelinesMode B16@0:8
+  0x1001f4ec4 animateToAimAngle:time: v32@0:8{MCNumber=d}16d24
+  0x1001f4f50 isAnimatingAimAngle B16@0:8
+  0x1001f4f68 getAimAngleTarget {MCNumber=d}16@0:8
+  0x1001f4f7c overrideAimAngleTarget: v24@0:8{MCNumber=d}16
+  0x1001f4ffc animateToPower:time: v32@0:8{MCNumber=d}16d24
+  0x1001f5040 isAnimatingPower B16@0:8
+  0x1001f5058 getPowerTarget {MCNumber=d}16@0:8
+  0x1001f506c overridePowerTarget: v24@0:8{MCNumber=d}16
+  0x1001f50ac killAnimation v16@0:8
+  0x1001f50c8 finishAnimation v16@0:8
+  0x1001f5154 pointToTableCenter v16@0:8
+  0x1001f519c pointToTableSide v16@0:8
+  0x1001f5248 pointToTablePosition: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1001f52cc convertDeviceToTableCoordinates: {?={MCNumber=d}{MCNumber=d}}32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1001f5474 isPointInsidePlayArea:deviceCoordinates: B36@0:8{?={MCNumber=d}{MCNumber=d}}16B32
+  0x1001f554c getAngleFromPoint: {MCNumber=d}32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1001f55e4 getDistanceFromPoint: {MCNumber=d}32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1001f5670 getAngleToCenterOfTable {MCNumber=d}16@0:8
+  0x1001f5710 addAimModeDelayedInputAction:delay: v40@0:8{?={MCNumber=d}{MCNumber=d}}16d32
+  0x1001f57bc addAimModeDelayedInputAction: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1001f57f0 addPowerModeDelayedInputAction:delay: v40@0:8{?={MCNumber=d}{MCNumber=d}}16d32
+  0x1001f589c addPowerModeDelayedInputAction: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1001f58d0 addPowerModeSliderDelayedInputAction:delay: v40@0:8{?={MCNumber=d}{MCNumber=d}}16d32
+  0x1001f597c addPowerModeSliderDelayedInputAction: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x1001f59b0 cleanDelayedInputActions v16@0:8
+  0x1001f59c0 updateAngle:endPoint: v48@0:8{?={MCNumber=d}{MCNumber=d}}16{?={MCNumber=d}{MCNumber=d}}32
+  0x1001f613c processDelayedInputAction: v24@0:8@16
+  0x1001f63ec processDelayedInputActions v16@0:8
+  0x1001f65cc update: v24@0:8d16
+  0x1001f67a0 draw v16@0:8
+  0x1001f6800 isPointInPowerSliderStartArea: B32@0:8{CGPoint=dd}16
+  0x1001f6868 isPointInPowerSliderCancelArea: B32@0:8{CGPoint=dd}16
+  0x1001f68d0 isTouchInPowerSliderStartArea: B24@0:8@16
+  0x1001f692c isTouchInPowerSliderCancelArea: B24@0:8@16
+  0x1001f6988 getInputStartPointFromRect: {?={MCNumber=d}{MCNumber=d}}24@0:8r^{CGRect={CGPoint=dd}{CGSize=dd}}16
+  0x1001f6a0c resetInput v16@0:8
+  0x1001f6a98 selectAngleSliderMode: v20@0:8B16
+  0x1001f6b98 touchesBegan: v24@0:8@16
+  0x1001f7068 touchesMoved: v24@0:8@16
+  0x1001f76b4 touchesEnded: v24@0:8@16
+  0x1001f7b88 getTimeForTapToAimWithAngleDiff: {MCNumber=d}20@0:8f16
+  0x1001f7bc4 touchesCancelled: v24@0:8@16
+  0x1001f7bc8 getRealSelfContentSize {CGSize=dd}16@0:8
+  0x1001f7bd8 hasTouches B16@0:8
+  0x1001f7c00 getPowerBarDragDistanceInPoints d16@0:8
+  0x1001f7c08 getPowerBarDragDistance d16@0:8
+  0x1001f7c10 simulateDragWithDistance: v24@0:8{MCNumber=d}16
+  0x1001f7c14 lockAim v16@0:8
+  0x1001f7c48 unlockAim v16@0:8
+  0x1001f7c5c fineTune: v20@0:8f16
+  0x1001f7d24 visualGuide ^v16@0:8
+  0x1001f7d34 power {MCNumber=d}16@0:8
+  0x1001f7d48 enabled B16@0:8
+  0x1001f7d58 inputStart B16@0:8
+  0x1001f7d68 setInputStart: v20@0:8B16
+  0x1001f7d78 aimEnabled B16@0:8
+  0x1001f7d88 inputActive B16@0:8
+  0x1001f7d98 setInputActive: v20@0:8B16
+  0x1001f7da8 powerControlActive B16@0:8
+  0x1001f7db8 setPowerControlActive: v20@0:8B16
+  0x1001f7dc8 ghostMode B16@0:8
+  0x1001f7dd8 powerSliderCancelEnabled B16@0:8
+  0x1001f7de8 setPowerSliderCancelEnabled: v20@0:8B16
+  0x1001f7df8 powerSliderVisible B16@0:8
+  0x1001f7e08 controlMode i16@0:8
+  0x1001f7e18 setControlMode: v20@0:8i16
+  0x1001f7e28 maxAngleForPowerMode {MCNumber=d}16@0:8
+  0x1001f7e3c setMaxAngleForPowerMode: v24@0:8{MCNumber=d}16
+  0x1001f7e50 setMaxCuePowerOffset: v24@0:8{MCNumber=d}16
+  0x1001f7e64 setDistanceFromTip: v24@0:8{MCNumber=d}16
+  0x1001f7e78 minDistanceForDecisionSQ {MCNumber=d}16@0:8
+  0x1001f7e8c setMinDistanceForDecisionSQ: v24@0:8{MCNumber=d}16
+  0x1001f7ea0 inputActionDelay {MCNumber=d}16@0:8
+  0x1001f7eb4 setInputActionDelay: v24@0:8{MCNumber=d}16
+  0x1001f7ec8 angleSpeedMultiplier {MCNumber=d}16@0:8
+  0x1001f7edc setAngleSpeedMultiplier: v24@0:8{MCNumber=d}16
+  0x1001f7ef0 angleSpeedOnBallMultiplier {MCNumber=d}16@0:8
+  0x1001f7f04 setAngleSpeedOnBallMultiplier: v24@0:8{MCNumber=d}16
+  0x1001f7f18 constantAngleSpeedEnabled B16@0:8
+  0x1001f7f28 setConstantAngleSpeedEnabled: v20@0:8B16
+  0x1001f7f38 startAimAtInputPointEnabled B16@0:8
+  0x1001f7f48 setStartAimAtInputPointEnabled: v20@0:8B16
+  0x1001f7f58 aimAngleChangedCallback @16@0:8
+  0x1001f7f68 powerChangedCallback @16@0:8
+  0x1001f7f78 angleSpeedModifierNeutralDistance {MCNumber=d}16@0:8
+  0x1001f7f8c setAngleSpeedModifierNeutralDistance: v24@0:8{MCNumber=d}16
+  0x1001f7fa0 angleSpeedModifierNeutralLength {MCNumber=d}16@0:8
+  0x1001f7fb4 setAngleSpeedModifierNeutralLength: v24@0:8{MCNumber=d}16
+  0x1001f7fc8 angleSpeedModifierMaxDistance {MCNumber=d}16@0:8
+  0x1001f7fdc setAngleSpeedModifierMaxDistance: v24@0:8{MCNumber=d}16
+  0x1001f7ff0 angleSpeedModifierNeutralDistances {MCNumber=d}16@0:8
+  0x1001f8004 setAngleSpeedModifierNeutralDistances: v24@0:8{MCNumber=d}16
+  0x1001f8018 angleSpeedModifierLargerDistances {MCNumber=d}16@0:8
+  0x1001f802c setAngleSpeedModifierLargerDistances: v24@0:8{MCNumber=d}16
+  0x1001f8040 angleSpeedModifierSmallerDistances {MCNumber=d}16@0:8
+  0x1001f8054 setAngleSpeedModifierSmallerDistances: v24@0:8{MCNumber=d}16
+  0x1001f8068 angleSpeedModifierLargeSwipe {MCNumber=d}16@0:8
+  0x1001f807c setAngleSpeedModifierLargeSwipe: v24@0:8{MCNumber=d}16
+  0x1001f8090 angleSpeedModifierLargeSwipeDistance {MCNumber=d}16@0:8
+  0x1001f80a4 setAngleSpeedModifierLargeSwipeDistance: v24@0:8{MCNumber=d}16
+  0x1001f80b8 angleSpeedModifierLargerDistancesInterpolationEnabled B16@0:8
+  0x1001f80c8 setAngleSpeedModifierLargerDistancesInterpolationEnabled: v20@0:8B16
+  0x1001f80d8 angleSpeedModifierSmallerDistancesInterpolationEnabled B16@0:8
+  0x1001f80e8 setAngleSpeedModifierSmallerDistancesInterpolationEnabled: v20@0:8B16
+  0x1001f80f8 angleSpeedModifierUseAimDistanceEnabled B16@0:8
+  0x1001f8108 setAngleSpeedModifierUseAimDistanceEnabled: v20@0:8B16
+  0x1001f8118 angleSpeedModifierEnabled B16@0:8
+  0x1001f8128 setAngleSpeedModifierEnabled: v20@0:8B16
+  0x1001f8138 drawInputInDirectionOfBall B16@0:8
+  0x1001f8148 setDrawInputInDirectionOfBall: v20@0:8B16
+  0x1001f8158 drawMultiplierRanges B16@0:8
+  0x1001f8168 setDrawMultiplierRanges: v20@0:8B16
+  0x1001f8178 drawPowerSliderAreas B16@0:8
+  0x1001f8188 setDrawPowerSliderAreas: v20@0:8B16
+  0x1001f8198 powerSliderNode @16@0:8
+  0x1001f81a8 startArea {CGRect={CGPoint=dd}{CGSize=dd}}16@0:8
+  0x1001f81c0 powerMode B16@0:8
+  0x1001f81d0 currentAngleMultiplier {MCNumber=d}16@0:8
+  0x1001f81e4 .cxx_destruct v16@0:8
+  0x1001f8240 .cxx_construct @16@0:8
+===== VisualCueBallControl super=CCNode addr=0x104801638 =====
+IVARS
+  0x8000003e0 mTable : @"Table"
+  0x4000003e8 mBall : @"Ball"
+  0x8000003f0 _lastBigBallNumber : I
+  0x5000003f4 mEnabled : B
+  0x7000003f5 mInputActive : B
+  0x8000003f6 mInputStart : B
+  0x6000003f7 mGhostMode : B
+  0x3f8 mHandSprite : @"CCSprite"
+  0x400 _bigBallSprite : @"CCSprite"
+  0x408 mCurrentTouches : @"NSMutableArray"
+  0x800000410 mNumCurrentTouches : Q
+  0x418 mCueBallPositionChangedCallback : @"Callback"
+  0x420 mCueBallPositionFinishedAnimationCallback : @"Callback"
+  0x428 mAnimateCueBallPositionTime : {MCNumber="mValue"d}
+  0x430 mAnimateCueBallPositionSpeed : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x440 mAnimateCueBallPositionTarget : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+  0x800000450 mCurrentCueBallAnimationPosition : {?="x"{MCNumber="mValue"d}"y"{MCNumber="mValue"d}}
+METHODS
+  0x10027fd1c initWithTable: @24@0:8@16
+  0x10027fd50 initWithTable:ball: @32@0:8@16@24
+  0x10027ff08 dealloc v16@0:8
+  0x10027ffa8 onEnter v16@0:8
+  0x10027fff0 updateVisualBallPosition: v24@0:8^{?={MCNumber=d}{MCNumber=d}}16
+  0x10027fff4 updateVisuals v16@0:8
+  0x1002801c8 trySetupBigBallSprite v16@0:8
+  0x100280330 showHand v16@0:8
+  0x1002803b8 hideHand v16@0:8
+  0x100280460 isShowingHand B16@0:8
+  0x100280470 showBallGuide v16@0:8
+  0x1002804f0 hideBallGuide v16@0:8
+  0x10028059c isShowingBallGuide B16@0:8
+  0x1002805ac setEnabled: v20@0:8B16
+  0x100280600 setInputStart: v20@0:8B16
+  0x100280638 setGhostMode: v20@0:8B16
+  0x100280648 animateCueBallToPosition:time: v40@0:8{?={MCNumber=d}{MCNumber=d}}16{MCNumber=d}32
+  0x1002806f8 isAnimatingCueBall B16@0:8
+  0x100280710 getCueBallPositionTarget {?={MCNumber=d}{MCNumber=d}}16@0:8
+  0x100280724 overrideCueBallPositionTarget: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x100280780 setCueBallPosition: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x100280810 killAnimation v16@0:8
+  0x100280820 finishAnimation v16@0:8
+  0x1002808a0 update: v24@0:8d16
+  0x1002809e0 setBall: v24@0:8@16
+  0x1002809f0 resetInput v16@0:8
+  0x100280a2c updateCueBallPositionFromTouchPoint: v32@0:8{?={MCNumber=d}{MCNumber=d}}16
+  0x100280c54 touchesBegan: v24@0:8@16
+  0x100280d44 touchesMoved: v24@0:8@16
+  0x100280e10 touchesEnded: B24@0:8@16
+  0x100280fe4 touchesCancelled: v24@0:8@16
+  0x100280fe8 moveBallVerticalOffset i16@0:8
+  0x100280ff0 enabled B16@0:8
+  0x100281000 inputActive B16@0:8
+  0x100281010 setInputActive: v20@0:8B16
+  0x100281020 inputStart B16@0:8
+  0x100281030 ghostMode B16@0:8
+  0x100281040 cueBallPositionChangedCallback @16@0:8
+  0x100281050 cueBallPositionFinishedAnimationCallback @16@0:8
+  0x100281060 .cxx_construct @16@0:8
+===== TablePocket super=None addr=0x104802948 =====
+IVARS
+  0x800000008 _cushionIndexVector : {vector<short, std::allocator<short>>="__begin_"^s"__end_"^s""{?="__cap_"^s}}
+METHODS
+  0x100323ea8 init @16@0:8
+  0x100323ee8 dealloc v16@0:8
+  0x100323f24 cushionIndexVector {vector<short, std::allocator<short>>=^s^s{?=^s}}16@0:8
+  0x100323f40 setCushionIndexVector: v40@0:8{vector<short, std::allocator<short>>=^s^s{?=^s}}16
+  0x100323f60 .cxx_destruct v16@0:8
+  0x100323f78 .cxx_construct @16@0:8
+===== TableCushion super=None addr=0x10480ed38 =====
+IVARS
+  0x8 _cushionSide : i
+  0x800000010 _cushionLines : {vector<std::pair<short, short>, std::allocator<std::pair<short, short>>>="__begin_"^v"__end_"^v""{?="__cap_"^v}}
+  0x28 _cushionHighlightSprite : @"CCSprite"
+  0x800000030 _cushionActive : B
+METHODS
+  0x1008fd768 initWithCushionLines:cushionSide: @28@0:8r^v16i24
+  0x1008fd7e8 removeCushionHighLightSprite v16@0:8
+  0x1008fd818 cleanHighlighSprite v16@0:8
+  0x1008fd850 dealloc v16@0:8
+  0x1008fd89c activateCushion: v20@0:8B16
+  0x1008fd9b8 activateCushionWithoutAnimation: v20@0:8B16
+  0x1008fda44 hideCushionSprite v16@0:8
+  0x1008fda90 highlightCorrectCushion v16@0:8
+  0x1008fdb88 highlightAndDeactivateWrongCushion v16@0:8
+  0x1008fdc98 setCushionHighlightSprite: v24@0:8@16
+  0x1008fdcf8 isLineInCushion: B24@0:8r^v16
+  0x1008fdd40 isPointInCushion: B20@0:8s16
+  0x1008fdd84 getAimPoint: {?={MCNumber=d}{MCNumber=d}}24@0:8@16
+  0x1008fdee4 cushionSide i16@0:8
+  0x1008fdeec cushionLines ^v16@0:8
+  0x1008fdef4 cushionActive B16@0:8
+  0x1008fdefc cushionHighlightSprite @16@0:8
+  0x1008fdf04 .cxx_destruct v16@0:8
+  0x1008fdf1c .cxx_construct @16@0:8
