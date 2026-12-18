@@ -202,6 +202,10 @@ static double gDbgProjScale = 0.0;
 static double gDbgCueX = -1.0, gDbgCueY = -1.0;
 static double gDbgWinW = 0.0, gDbgWinH = 0.0;
 static double gDbgTickMs = 0.0;
+static int    gSkipTicks = 0;          /* تخطي تكيفي عند بطء التحديث (أسلوب المرفق) */
+static CGPoint gAimPtTable;            /* نقطة تصويب اللمس الأخيرة بإحداثيات الطاولة */
+static double gAimUntil = 0.0;
+static BOOL   gAimOK = NO;
 
 extern "C" NSString *NAGetDebugStatus(void)
 {
@@ -651,6 +655,25 @@ static double NADeltaAngle(double a)
     return a;
 }
 
+/* تسجيل نقطة اللمس (أسلوب المرفق): اتجاه التصويب من إصبع اللاعب نفسه */
+static void NATouchRecord(VisualCueLike *vc, NSSet *touches)
+{
+    UITouch *t;
+    CGPoint p, tp;
+    if (!vc || !touches) return;
+    t = [touches anyObject];
+    if (!t) return;
+    @try {
+        p = [t locationInView:nil];
+        tp = [vc convertDeviceToTableCoordinates:p];
+        if (isfinite(tp.x) && isfinite(tp.y)) {
+            gAimPtTable = tp;
+            gAimOK = YES;
+            gAimUntil = NANow() + 3.0;
+        }
+    } @catch (__unused NSException *e) { }
+}
+
 /* معايرة ذاتية: getAngleFromPoint لنقطتين معروفتين الاتجاه من الكرة البيضاء */
 static BOOL NAGetAimDir(VisualCueLike *vc, na_vec cuePos, na_vec *outDir)
 {
@@ -821,10 +844,20 @@ static void NATickThrottled(double dt)
     gAccum += dt;
     /* عند حركة الكرات: ~30Hz حتى "ينسحب" الخط بسلاسة دون إغراق خيط الرسم */
     if (gAccum < (gWasMoving ? 0.033 : 0.09)) return;
+    if (gSkipTicks > 0) { gSkipTicks--; return; }   /* تخطي تكيفي بعد تحديث بطيء */
     gAccum = 0.0;
     if (gInTick) return;            /* إعادة دخول متداخلة — امنع التجميد */
     gInTick = YES;
     double tickStart = now;
+
+    /* إعادة إلحاق القائمة إذا تغيّرت نافذة اللعبة بالتدوير (فحص كل ثانية) */
+    {
+        static double sLastEnsure = 0.0;
+        if (now - sLastEnsure > 1.0) {
+            sLastEnsure = now;
+            [[NAMenuController shared] ensureAttached];
+        }
+    }
 
     VisualCueLike *vc = gVC;
     NAConfig *cfg = [NAConfig shared];
@@ -1056,7 +1089,13 @@ static void NATickThrottled(double dt)
             na_vec aimDir;
             double pw = 0.0;
             @try { pw = [vc power].v; } @catch (__unused NSException *e) { pw = 0.0; }
-            if (NAGetAimDir(vc, cue.pos, &aimDir)) {
+            BOOL haveDir = NO;
+            if (gAimOK && NANow() < gAimUntil) {
+                na_vec td = na_sub(na_v(gAimPtTable.x, gAimPtTable.y), cue.pos);
+                if (na_len(td) > 1.0) { aimDir = na_norm(td); haveDir = YES; }
+            }
+            if (!haveDir) haveDir = NAGetAimDir(vc, cue.pos, &aimDir);
+            if (haveDir) {
                 double diag = na_dist(t.min, t.max);
                 double v0 = diag * 1.05 * na_clamp(pw, 0.0, 1.0) * cfg.predictPower;
                 if (pw < 0.01) v0 = diag * 0.5 * cfg.predictPower;
@@ -1129,6 +1168,7 @@ static void NATickThrottled(double dt)
 
     [ov endFrame];
     gDbgTickMs = (NANow() - tickStart) * 1000.0;
+    if (gDbgTickMs > 8.0) gSkipTicks = 2;   /* خفف العبء بالتحديثات القادمة */
     gInTick = NO;
 }
 
@@ -1143,6 +1183,24 @@ static void NATickThrottled(double dt)
     gVC = (VisualCueLike *)self;
     %orig;
     /* لا عمل هنا (أسلوب KAlert): التحديث عبر CADisplayLink حتى لا نعيد الدخول داخل تحديث اللعبة */
+}
+
+- (void)touchesBegan:(NSSet *)touches
+{
+    NATouchRecord((VisualCueLike *)self, touches);
+    %orig;
+}
+
+- (void)touchesMoved:(NSSet *)touches
+{
+    NATouchRecord((VisualCueLike *)self, touches);
+    %orig;
+}
+
+- (void)touchesEnded:(NSSet *)touches
+{
+    NATouchRecord((VisualCueLike *)self, touches);
+    %orig;
 }
 
 %end

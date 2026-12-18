@@ -596,6 +596,24 @@ static UIView *NASeparator(void)
     [panel.centerYAnchor constraintEqualToAnchor:win.centerYAnchor].active = YES;
 }
 
+/* عند تدوير الشاشة/دخول المباراة قد تُستبدل نافذة اللعبة:
+ * إن لم تعد القائمة على النافذة الرئيسية الحالية، أعد إلحاقها فوراً. */
+- (void)ensureAttached
+{
+    UIWindow *kw = [self keyWindowNow];
+    if (!kw) return;
+    if (self.floatButton && self.floatButton.superview && self.floatButton.window == kw) return;
+    if (!self.floatButton && self.installed) return;
+
+    self.installed = NO;
+    self.hostWindow = nil;
+    self.floatButton = nil;
+    self.toggleButton = nil;
+    self.panel = nil;
+    self.menuVisible = NO;
+    [self install];
+}
+
 - (void)floatTapped
 {
     CABasicAnimation *pop = [CABasicAnimation animationWithKeyPath:@"transform.scale"];

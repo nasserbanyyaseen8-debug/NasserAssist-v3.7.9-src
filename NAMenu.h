@@ -8,6 +8,7 @@
 
 + (instancetype)shared;
 - (void)install;
+- (void)ensureAttached;
 - (void)showMenu;
 - (void)hideMenu;
 - (void)toggleMenu;
